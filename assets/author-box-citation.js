@@ -1,0 +1,129 @@
+/*!
+ * Author Box with Citation — front-end script
+ * Vanilla JS, no dependencies.
+ */
+( function () {
+	'use strict';
+
+	var i18n = ( typeof window.ABC_I18N === 'object' && window.ABC_I18N ) || {};
+	var COPIED_LABEL = i18n.copied || 'Copied';
+	var COPY_LABEL   = i18n.copy   || 'Copy';
+	var FAIL_LABEL   = i18n.copyFailed || 'Press Ctrl+C to copy';
+
+	/**
+	 * Toggle the citation panel open/closed.
+	 * @param {HTMLButtonElement} btn
+	 */
+	function handleToggle( btn ) {
+		var controlsId = btn.getAttribute( 'aria-controls' );
+		if ( ! controlsId ) { return; }
+		var panel = document.getElementById( controlsId );
+		if ( ! panel ) { return; }
+
+		var expanded = btn.getAttribute( 'aria-expanded' ) === 'true';
+		if ( expanded ) {
+			panel.setAttribute( 'hidden', '' );
+			btn.setAttribute( 'aria-expanded', 'false' );
+		} else {
+			panel.removeAttribute( 'hidden' );
+			btn.setAttribute( 'aria-expanded', 'true' );
+		}
+	}
+
+	/**
+	 * Legacy fallback copy using a hidden textarea + execCommand.
+	 * @param {string} text
+	 * @returns {boolean} success
+	 */
+	function legacyCopy( text ) {
+		var ta = document.createElement( 'textarea' );
+		ta.value = text;
+		ta.setAttribute( 'readonly', '' );
+		ta.style.position = 'absolute';
+		ta.style.left = '-9999px';
+		ta.style.top = '0';
+		document.body.appendChild( ta );
+		ta.select();
+		var ok = false;
+		try {
+			ok = document.execCommand( 'copy' );
+		} catch ( e ) {
+			ok = false;
+		}
+		document.body.removeChild( ta );
+		return ok;
+	}
+
+	/**
+	 * Flash temporary label on the copy button.
+	 * @param {HTMLButtonElement} btn
+	 * @param {string} label
+	 * @param {boolean} success
+	 */
+	function flashLabel( btn, label, success ) {
+		var labelEl = btn.querySelector( '.abc-copy-btn__label' );
+		if ( ! labelEl ) { return; }
+
+		if ( btn._abcResetTimer ) {
+			clearTimeout( btn._abcResetTimer );
+		}
+
+		labelEl.textContent = label;
+		if ( success ) {
+			btn.classList.add( 'is-copied' );
+		}
+
+		btn._abcResetTimer = setTimeout( function () {
+			labelEl.textContent = COPY_LABEL;
+			btn.classList.remove( 'is-copied' );
+			btn._abcResetTimer = null;
+		}, 2000 );
+	}
+
+	/**
+	 * Copy citation text to clipboard.
+	 * @param {HTMLButtonElement} btn
+	 */
+	function handleCopy( btn ) {
+		var text = btn.getAttribute( 'data-citation' );
+		if ( ! text ) { return; }
+
+		if ( navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext !== false ) {
+			navigator.clipboard.writeText( text ).then(
+				function () { flashLabel( btn, COPIED_LABEL, true ); },
+				function () {
+					var ok = legacyCopy( text );
+					flashLabel( btn, ok ? COPIED_LABEL : FAIL_LABEL, ok );
+				}
+			);
+		} else {
+			var ok = legacyCopy( text );
+			flashLabel( btn, ok ? COPIED_LABEL : FAIL_LABEL, ok );
+		}
+	}
+
+	/**
+	 * Delegated click handler on the document so dynamically-inserted boxes work too.
+	 */
+	function onClick( e ) {
+		var toggle = e.target.closest && e.target.closest( '.abc-cite-toggle' );
+		if ( toggle ) {
+			e.preventDefault();
+			handleToggle( toggle );
+			return;
+		}
+		var copy = e.target.closest && e.target.closest( '.abc-copy-btn' );
+		if ( copy ) {
+			e.preventDefault();
+			handleCopy( copy );
+		}
+	}
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			document.addEventListener( 'click', onClick );
+		} );
+	} else {
+		document.addEventListener( 'click', onClick );
+	}
+}() );
