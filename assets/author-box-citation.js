@@ -5,9 +5,9 @@
 ( function () {
 	'use strict';
 
-	var i18n = ( typeof window.ABC_I18N === 'object' && window.ABC_I18N ) || {};
-	var COPIED_LABEL = i18n.copied || 'Copied';
-	var COPY_LABEL   = i18n.copy   || 'Copy';
+	var i18n = ( typeof window.CITEKIT_ABC_I18N === 'object' && window.CITEKIT_ABC_I18N ) || {};
+	var COPIED_LABEL = i18n.copied     || 'Copied';
+	var COPY_LABEL   = i18n.copy       || 'Copy';
 	var FAIL_LABEL   = i18n.copyFailed || 'Press Ctrl+C to copy';
 
 	/**
@@ -61,11 +61,11 @@
 	 * @param {boolean} success
 	 */
 	function flashLabel( btn, label, success ) {
-		var labelEl = btn.querySelector( '.abc-copy-btn__label' );
+		var labelEl = btn.querySelector( '.ck-abc__copy-label' );
 		if ( ! labelEl ) { return; }
 
-		if ( btn._abcResetTimer ) {
-			clearTimeout( btn._abcResetTimer );
+		if ( btn._ckAbcResetTimer ) {
+			clearTimeout( btn._ckAbcResetTimer );
 		}
 
 		labelEl.textContent = label;
@@ -73,10 +73,10 @@
 			btn.classList.add( 'is-copied' );
 		}
 
-		btn._abcResetTimer = setTimeout( function () {
+		btn._ckAbcResetTimer = setTimeout( function () {
 			labelEl.textContent = COPY_LABEL;
 			btn.classList.remove( 'is-copied' );
-			btn._abcResetTimer = null;
+			btn._ckAbcResetTimer = null;
 		}, 2000 );
 	}
 
@@ -88,7 +88,11 @@
 		var text = btn.getAttribute( 'data-citation' );
 		if ( ! text ) { return; }
 
-		if ( navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext !== false ) {
+		if (
+			navigator.clipboard &&
+			typeof navigator.clipboard.writeText === 'function' &&
+			window.isSecureContext !== false
+		) {
 			navigator.clipboard.writeText( text ).then(
 				function () { flashLabel( btn, COPIED_LABEL, true ); },
 				function () {
@@ -103,16 +107,18 @@
 	}
 
 	/**
-	 * Delegated click handler on the document so dynamically-inserted boxes work too.
+	 * Delegated click handler so dynamically-inserted boxes work too.
 	 */
 	function onClick( e ) {
-		var toggle = e.target.closest && e.target.closest( '.abc-cite-toggle' );
+		if ( ! e.target || ! e.target.closest ) { return; }
+
+		var toggle = e.target.closest( '.ck-abc__cite-toggle' );
 		if ( toggle ) {
 			e.preventDefault();
 			handleToggle( toggle );
 			return;
 		}
-		var copy = e.target.closest && e.target.closest( '.abc-copy-btn' );
+		var copy = e.target.closest( '.ck-abc__copy' );
 		if ( copy ) {
 			e.preventDefault();
 			handleCopy( copy );

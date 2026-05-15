@@ -17,27 +17,16 @@
 		}
 	},
 	"attributes": {
-		"name": {
-			"type": "string",
-			"default": ""
-		},
-		"description": {
-			"type": "string",
-			"default": ""
-		},
-		"tagline": {
-			"type": "string",
-			"default": ""
-		},
-		"image": {
-			"type": "string",
-			"default": ""
-		},
-		"imageId": {
-			"type": "number"
-		}
+		"name":        { "type": "string", "default": "" },
+		"description": { "type": "string", "default": "" },
+		"tagline":     { "type": "string", "default": "" },
+		"image":       { "type": "string", "default": "" },
+		"imageId":     { "type": "number" },
+		"layout":      { "type": "string", "default": "horizontal", "enum": [ "horizontal", "vertical" ] },
+		"avatarShape": { "type": "string", "default": "round",      "enum": [ "round", "square" ] },
+		"avatarSize":  { "type": "string", "default": "md",         "enum": [ "sm", "md", "lg" ] }
 	},
 	"editorScript": "file:./build/index.js",
-	"editorStyle": "file:./build/editor.css",
-	"style": "abc-style"
+	"editorStyle":  [ "citekit-abc-style", "file:./build/editor.css" ],
+	"style":        "citekit-abc-style"
 }

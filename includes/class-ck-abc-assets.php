@@ -2,25 +2,28 @@
 /**
  * Asset registration and conditional enqueue.
  *
+ * Styles/scripts are registered on `init` so they are available both for the
+ * front-end (where mark_used() enqueues them) and for the block editor
+ * (where block.json references the `citekit-abc-style` handle).
+ *
  * @package AuthorBoxCitation
  */
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Assets {
 
-	private static $used = false;
-
 	public static function init() {
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_front' ) );
+		add_action( 'init', array( __CLASS__, 'register' ) );
 	}
 
-	public static function register_front() {
+	public static function register() {
 		wp_register_style(
 			'citekit-abc-style',
 			CITEKIT_ABC_PLUGIN_URL . 'assets/author-box-citation.css',
 			array(),
 			CITEKIT_ABC_VERSION
 		);
+
 		wp_register_script(
 			'citekit-abc-script',
 			CITEKIT_ABC_PLUGIN_URL . 'assets/author-box-citation.js',
@@ -28,6 +31,7 @@ class CITEKIT_ABC_Assets {
 			CITEKIT_ABC_VERSION,
 			true
 		);
+
 		wp_localize_script(
 			'citekit-abc-script',
 			'CITEKIT_ABC_I18N',
@@ -39,8 +43,11 @@ class CITEKIT_ABC_Assets {
 		);
 	}
 
+	/**
+	 * Called by the renderer whenever a box is actually rendered, so the
+	 * front-end assets are only enqueued when needed.
+	 */
 	public static function mark_used() {
-		self::$used = true;
 		if ( ! wp_style_is( 'citekit-abc-style', 'enqueued' ) ) {
 			wp_enqueue_style( 'citekit-abc-style' );
 		}
