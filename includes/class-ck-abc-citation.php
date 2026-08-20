@@ -8,8 +8,19 @@ defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Citation {
 
-	public static function build( $author_override = '' ) {
-		$post_id = get_the_ID();
+	/**
+	 * Build citation data for the current or supplied post.
+	 *
+	 * @param array|string $manual_authors Optional manual citation author names.
+	 * @param int          $post_id        Optional post ID.
+	 * @return array<string,mixed>
+	 */
+	public static function build( $manual_authors = array(), $post_id = 0 ) {
+		$post_id = absint( $post_id );
+		if ( ! $post_id ) {
+			$post_id = get_the_ID();
+		}
+
 		$is_post = $post_id && 'publish' === get_post_status( $post_id );
 
 		if ( $is_post ) {
@@ -17,53 +28,64 @@ class CITEKIT_ABC_Citation {
 			$url   = get_permalink( $post_id );
 			$date  = get_the_date( 'Y-m-d', $post_id );
 			$year  = get_the_date( 'Y', $post_id );
-			if ( ! empty( $author_override ) ) {
-				$author = $author_override;
-			} else {
-				$author_id   = (int) get_post_field( 'post_author', $post_id );
-				$author_name = $author_id ? get_the_author_meta( 'display_name', $author_id ) : '';
-				$author      = $author_name ? $author_name : get_bloginfo( 'name' );
-			}
 		} else {
-			$title  = wp_strip_all_tags( get_bloginfo( 'name' ) );
-			$url    = home_url( add_query_arg( null, null ) );
-			$date   = gmdate( 'Y-m-d' );
-			$year   = gmdate( 'Y' );
-			$author = ! empty( $author_override ) ? $author_override : get_bloginfo( 'name' );
+			$title = wp_strip_all_tags( get_bloginfo( 'name' ) );
+			$url   = home_url( add_query_arg( null, null ) );
+			$date  = gmdate( 'Y-m-d' );
+			$year  = gmdate( 'Y' );
 		}
 
-		$site      = wp_strip_all_tags( get_bloginfo( 'name' ) );
-		$formatted = sprintf(
-			'%1$s (%2$s). %3$s. %4$s. %5$s',
-			self::ensure_trailing_period( $author ),
-			$year,
-			self::ensure_trailing_period( $title ),
-			$site,
-			$url
-		);
+		$authors = CITEKIT_ABC_Authors::resolve( $is_post ? $post_id : 0, $manual_authors );
+		$author  = CITEKIT_ABC_Authors::citation_list( $authors );
 
-		return array(
+		$data = array(
 			'author'    => $author,
+			'authors'   => $authors,
 			'year'      => $year,
 			'title'     => $title,
-			'site'      => $site,
+			'site'      => wp_strip_all_tags( get_bloginfo( 'name' ) ),
 			'url'       => $url,
 			'date'      => $date,
-			'formatted' => $formatted,
+			'doi'       => '',
+			'volume'    => '',
+			'issue'     => '',
+			'publisher' => '',
 		);
+
+
+		$data['formatted'] = sprintf(
+			'%1$s (%2$s). %3$s %4$s. %5$s',
+			self::ensure_trailing_period( $data['author'] ),
+			$data['year'],
+			self::ensure_trailing_period( $data['title'] ),
+			$data['site'],
+			$data['url']
+		);
+
+		/**
+		 * Filter normalized citation data before it is rendered or exported.
+		 *
+		 * @param array $data    Citation data.
+		 * @param int   $post_id Post ID.
+		 */
+		$data = apply_filters( 'citekit_abc_citation_data', $data, $post_id );
+
+		return $data;
 	}
 
 	public static function reformat_url( array $data ) {
-		return add_query_arg(
-			array(
-				'type'   => 'webpage',
-				'title'  => rawurlencode( $data['title'] ),
-				'url'    => rawurlencode( $data['url'] ),
-				'author' => rawurlencode( $data['author'] ),
-				'date'   => rawurlencode( $data['date'] ),
-			),
-			'https://citekit.com/citation-generator/'
+		$args = array(
+			'type'   => 'webpage',
+			'title'  => isset( $data['title'] ) ? $data['title'] : '',
+			'url'    => isset( $data['url'] ) ? $data['url'] : '',
+			'author' => isset( $data['author'] ) ? $data['author'] : '',
+			'date'   => isset( $data['date'] ) ? $data['date'] : '',
 		);
+		if ( ! empty( $data['doi'] ) ) {
+			$args['doi'] = $data['doi'];
+		}
+
+		return add_query_arg( $args, 'https://citekit.com/citation-generator/' );
 	}
 
 	private static function ensure_trailing_period( $s ) {

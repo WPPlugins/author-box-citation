@@ -6,6 +6,8 @@ return array(
 		'wp-block-editor',
 		'wp-components',
 		'wp-i18n',
+		'wp-api-fetch',
+		'wp-data',
 	),
-	'version'      => '1.1.0',
+	'version'      => '2.0.0',
 );

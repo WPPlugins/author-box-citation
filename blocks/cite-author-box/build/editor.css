@@ -114,3 +114,62 @@
 .ck-abc:not(.ck-abc-editor-wrap *) .ck-abc__editor-hint {
 	display: none;
 }
+
+/* ---- v1.3 author-image controls ---- */
+.ck-abc-editor-media-control {
+	margin-top: 14px;
+	display: grid;
+	gap: 6px;
+	justify-items: start;
+}
+.ck-abc-editor-author-images {
+	margin-top: 14px;
+}
+.ck-abc-editor-author-image-row {
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr);
+	gap: 10px;
+	align-items: center;
+	padding: 10px 0;
+	border-top: 1px solid #e0e0e0;
+}
+.ck-abc-editor-author-image-thumb {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: #ededed;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.ck-abc-editor-author-image-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.ck-abc-editor-author-image-thumb .ck-abc__avatar-fallback {
+	font-size: 15px;
+}
+.ck-abc-editor-author-image-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+.ck-abc-editor-author-image-actions strong {
+	flex-basis: 100%;
+	font-size: 12px;
+}
+
+/* ---- v2.0 individual description overrides ---- */
+.ck-abc-editor-content-section {
+	margin-top: 16px;
+}
+.ck-abc-editor-content-section > strong {
+	display: block;
+	margin-bottom: 4px;
+}
+.ck-abc-editor-description-overrides .components-base-control {
+	margin-top: 14px;
+}

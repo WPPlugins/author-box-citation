@@ -106,6 +106,8 @@
 		}
 	}
 
+	
+
 	/**
 	 * Delegated click handler so dynamically-inserted boxes work too.
 	 */
@@ -127,9 +129,11 @@
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
+			
 			document.addEventListener( 'click', onClick );
 		} );
 	} else {
+		
 		document.addEventListener( 'click', onClick );
 	}
 }() );
