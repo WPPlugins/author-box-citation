@@ -20,16 +20,18 @@ class CITEKIT_ABC_Admin {
 	}
 
 	/**
-	 * Shared settings plus defaults contributed by whichever Premium modules
+	 * Shared settings plus defaults contributed by whichever feature modules
 	 * are loaded. This is what makes feature-level Freemius gating safe.
 	 */
 	public static function defaults() {
 		$defaults = array(
 			'author_source'        => 'automatic',
 			'auto_display_authors' => 1,
+			'author_box_title'     => '',
+			'citekit_link'         => 'heading',
 		);
 
-		foreach ( self::premium_feature_classes() as $class ) {
+		foreach ( self::feature_classes() as $class ) {
 			if ( method_exists( $class, 'defaults' ) ) {
 				$defaults = array_merge( $defaults, (array) call_user_func( array( $class, 'defaults' ) ) );
 			}
@@ -38,7 +40,13 @@ class CITEKIT_ABC_Admin {
 		return $defaults;
 	}
 
-	private static function premium_feature_classes() {
+	/**
+	 * Feature modules (free + premium) that contribute their own defaults,
+	 * sanitization, and settings UI, in settings-page order. Only loaded
+	 * classes are returned, so the free build naturally exposes just the free
+	 * modules and the premium build adds placement and profiles.
+	 */
+	private static function feature_classes() {
 		$classes = array(
 			'CITEKIT_ABC_Exports',
 			'CITEKIT_ABC_Citation_Metadata',
@@ -120,13 +128,20 @@ class CITEKIT_ABC_Admin {
 			$source = 'automatic';
 		}
 
+		$citekit_link = isset( $input['citekit_link'] ) ? sanitize_key( $input['citekit_link'] ) : 'heading';
+		if ( ! in_array( $citekit_link, array( 'heading', 'reformat', 'none' ), true ) ) {
+			$citekit_link = 'heading';
+		}
+
 		$sanitized = array(
 			'author_source'        => $source,
 			'auto_display_authors' => empty( $input['auto_display_authors'] ) ? 0 : 1,
+			'author_box_title'     => isset( $input['author_box_title'] ) ? sanitize_text_field( wp_unslash( $input['author_box_title'] ) ) : '',
+			'citekit_link'         => $citekit_link,
 		);
 
 		$available_post_types = array_keys( self::public_post_types() );
-		foreach ( self::premium_feature_classes() as $class ) {
+		foreach ( self::feature_classes() as $class ) {
 			if ( method_exists( $class, 'sanitize' ) ) {
 				$feature_values = call_user_func( array( $class, 'sanitize' ), $input, $available_post_types );
 				if ( is_array( $feature_values ) ) {
@@ -187,8 +202,31 @@ class CITEKIT_ABC_Admin {
 						</tr>
 					</table>
 
+					<h2><?php esc_html_e( 'Author box', 'author-box-citation' ); ?></h2>
+					<p><?php esc_html_e( 'Presentation shared by every author box, whether placed automatically, via the block, or via the shortcode.', 'author-box-citation' ); ?></p>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><label for="citekit-abc-box-title"><?php esc_html_e( 'Heading', 'author-box-citation' ); ?></label></th>
+							<td>
+								<input id="citekit-abc-box-title" class="regular-text" type="text" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[author_box_title]" value="<?php echo esc_attr( $options['author_box_title'] ); ?>" placeholder="<?php esc_attr_e( 'About the author', 'author-box-citation' ); ?>" />
+								<p class="description"><?php esc_html_e( 'Text shown above the author box. Leave blank to use “About the author” or “About the authors” automatically. The block and shortcode can override this per box with a title attribute.', 'author-box-citation' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="citekit-abc-citekit-link"><?php esc_html_e( 'CiteKit link', 'author-box-citation' ); ?></label></th>
+							<td>
+								<select id="citekit-abc-citekit-link" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[citekit_link]">
+									<option value="heading" <?php selected( $options['citekit_link'], 'heading' ); ?>><?php esc_html_e( 'Link the citation heading to CiteKit', 'author-box-citation' ); ?></option>
+									<option value="reformat" <?php selected( $options['citekit_link'], 'reformat' ); ?>><?php esc_html_e( 'Show a “Reformat citation style” link', 'author-box-citation' ); ?></option>
+									<option value="none" <?php selected( $options['citekit_link'], 'none' ); ?>><?php esc_html_e( 'No link', 'author-box-citation' ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'How the citation panel links to CiteKit. The default adds no extra text — the small “Citation” heading becomes the link.', 'author-box-citation' ); ?></p>
+							</td>
+						</tr>
+					</table>
+
 					<?php
-					foreach ( self::premium_feature_classes() as $class ) {
+					foreach ( self::feature_classes() as $class ) {
 						if ( method_exists( $class, 'render_settings' ) ) {
 							call_user_func( array( $class, 'render_settings' ), $options, $post_types );
 						}
@@ -320,8 +358,8 @@ class CITEKIT_ABC_Admin {
 			</header>
 
 			<section class="band">
-				<h1>Give readers a <span class="ox">citation</span>, not just a byline.</h1>
-				<p class="desc">Let your readers cite your articles in a click &mdash; a formatted citation they can export into any reference manager, backed by the metadata those tools need to save the source accurately.</p>
+				<h1>The same author box, tuned for <span class="ox">every kind of content</span>.</h1>
+				<p class="desc">The free plugin covers the essentials &mdash; author boxes, citations, reference-manager exports, and citation metadata on your posts. Premium is for publications that run custom post types and need full control over where author boxes appear and how they look on each one.</p>
 			</section>
 
 			<div class="body">
@@ -337,10 +375,10 @@ class CITEKIT_ABC_Admin {
 						</div>
 					</div>
 					<ul class="features">
-						<li><span class="mk"></span><div><h3>Reference-manager exports</h3><p>BibTeX, RIS, and CSL-JSON downloads for readers.</p></div></li>
-						<li><span class="mk"></span><div><h3>Citation-aware metadata</h3><p>Help reference managers recognize and save your articles accurately.</p></div></li>
-						<li><span class="mk"></span><div><h3>Advanced placement &amp; targeting</h3><p>Place author boxes by content position, CSS selector, or theme hook, with post, author, and taxonomy rules.</p></div></li>
-						<li><span class="mk"></span><div><h3>Per-content-type profiles</h3><p>Use different author-box layouts and presentation settings across publication content types.</p></div></li>
+						<li><span class="mk"></span><div><h3>Custom post type support</h3><p>Show Cite This Article on reviews, research articles, reports, or any registered custom post type &mdash; not just standard posts.</p></div></li>
+						<li><span class="mk"></span><div><h3>Per-content-type profiles</h3><p>Give each content type its own author-box layout, image settings, and presentation defaults.</p></div></li>
+						<li><span class="mk"></span><div><h3>Advanced placement &amp; targeting</h3><p>Place author boxes by content position, CSS selector, or theme hook, with post, author, category, and taxonomy rules.</p></div></li>
+						<li><span class="mk"></span><div><h3>Display &amp; exclusion rules</h3><p>Show or hide the box on specific posts, authors, or taxonomies, with duplicate protection.</p></div></li>
 					</ul>
 				</div>
 

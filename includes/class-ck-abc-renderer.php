@@ -45,6 +45,8 @@ class CITEKIT_ABC_Renderer {
 			'citation_authors'=> array(),
 			'author_images'   => array(),
 			'author_description_overrides' => array(),
+			'title'           => '',
+			'export'          => null,
 			'post_id'         => 0,
 		);
 		$args = wp_parse_args( $args, $defaults );
@@ -91,6 +93,33 @@ class CITEKIT_ABC_Renderer {
 			$name = CITEKIT_ABC_Authors::display_list( $resolved_authors );
 		}
 
+		// Box heading: explicit title arg > global setting > automatic singular/plural.
+		$box_title = sanitize_text_field( (string) $args['title'] );
+		if ( '' === $box_title ) {
+			$global_title = isset( $options['author_box_title'] ) ? (string) $options['author_box_title'] : '';
+			$box_title    = '' !== trim( $global_title )
+				? $global_title
+				: ( $author_count > 1 ? __( 'About the authors', 'author-box-citation' ) : __( 'About the author', 'author-box-citation' ) );
+		}
+
+		// CiteKit link tied to the citation panel: the heading links out (default), a
+		// visible reformat link, or none.
+		$link_mode = isset( $options['citekit_link'] ) ? sanitize_key( (string) $options['citekit_link'] ) : 'heading';
+		if ( ! in_array( $link_mode, array( 'heading', 'reformat', 'none' ), true ) ) {
+			$link_mode = 'heading';
+		}
+
+		// Export formats: an explicit per-box export="…" wins; otherwise the
+		// site-wide setting. export="none" hides them for this box.
+		$export_raw = $args['export'];
+		if ( null === $export_raw || '' === trim( (string) $export_raw ) || 'inherit' === strtolower( trim( (string) $export_raw ) ) ) {
+			$export_formats = CITEKIT_ABC_Exports::enabled_formats();
+		} elseif ( CITEKIT_ABC_Exports::is_disabled_value( $export_raw ) ) {
+			$export_formats = array();
+		} else {
+			$export_formats = CITEKIT_ABC_Exports::normalize_formats( $export_raw );
+		}
+
 		$citation = CITEKIT_ABC_Citation::build( $args['citation_authors'], $post_id );
 		$reformat = CITEKIT_ABC_Citation::reformat_url( $citation );
 
@@ -113,7 +142,7 @@ class CITEKIT_ABC_Renderer {
 		);
 
 		$panel_id      = 'ck-abc-panel-' . wp_unique_id();
-		$eyebrow_label = $author_count > 1 ? __( 'About the authors', 'author-box-citation' ) : __( 'About the author', 'author-box-citation' );
+		$eyebrow_label = $box_title;
 		$root_classes  = sprintf(
 			'ck-abc ck-abc--%1$s ck-abc--authors-%2$s ck-abc--images-%3$s ck-abc--avatar-%4$s ck-abc--avatar-%5$s%6$s',
 			esc_attr( $layout ),
@@ -132,7 +161,7 @@ class CITEKIT_ABC_Renderer {
 			<?php if ( 'individual' === $author_layout ) : ?>
 				<?php echo self::render_individual_authors( $resolved_authors, $image_mode, $avatar_px, $layout, $tagline, $description ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="ck-abc__citation-area">
-					<?php echo self::render_citation_controls( $panel_id, $citation, $reformat, $post_id, $args['citation_authors'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php echo self::render_citation_controls( $panel_id, $citation, $reformat, $post_id, $args['citation_authors'], $link_mode, $export_formats ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			<?php else : ?>
 				<div class="ck-abc__inner<?php echo $has_group_avatar ? '' : ' ck-abc__inner--no-image'; ?>">
@@ -149,8 +178,10 @@ class CITEKIT_ABC_Renderer {
 						<?php if ( ! empty( $description ) ) : ?>
 							<div class="ck-abc__description"><?php echo wp_kses_post( $description ); ?></div>
 						<?php endif; ?>
-						<?php echo self::render_citation_controls( $panel_id, $citation, $reformat, $post_id, $args['citation_authors'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
+				</div>
+				<div class="ck-abc__citation-area">
+					<?php echo self::render_citation_controls( $panel_id, $citation, $reformat, $post_id, $args['citation_authors'], $link_mode, $export_formats ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
 			<?php endif; ?>
 		</aside>
@@ -210,7 +241,7 @@ class CITEKIT_ABC_Renderer {
 	/**
 	 * Render the single citation toggle/panel shared by all author layouts.
 	 */
-	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array() ) {
+	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'heading', $export_formats = array() ) {
 		ob_start();
 		?>
 		<button
@@ -224,7 +255,12 @@ class CITEKIT_ABC_Renderer {
 		</button>
 
 		<div class="ck-abc__panel" id="<?php echo esc_attr( $panel_id ); ?>" hidden>
-			<div class="ck-abc__panel-label"><?php esc_html_e( 'Citation', 'author-box-citation' ); ?></div>
+			<?php if ( 'heading' === $link_mode ) : ?>
+				<?php $credit_url = apply_filters( 'citekit_abc_credit_url', 'https://citekit.com/' ); ?>
+				<a class="ck-abc__panel-label ck-abc__panel-label--link" href="<?php echo esc_url( $credit_url ); ?>" rel="noopener"><?php esc_html_e( 'Citation', 'author-box-citation' ); ?></a>
+			<?php else : ?>
+				<div class="ck-abc__panel-label"><?php esc_html_e( 'Citation', 'author-box-citation' ); ?></div>
+			<?php endif; ?>
 			<div class="ck-abc__citation">
 				<button
 					type="button"
@@ -242,12 +278,13 @@ class CITEKIT_ABC_Renderer {
 				</button>
 				<p class="ck-abc__citation-text"><?php echo esc_html( $citation['formatted'] ); ?></p>
 			</div>
-			<a class="ck-abc__reformat" href="<?php echo esc_url( $reformat ); ?>" target="_blank" rel="noopener noreferrer">
-				<span><?php esc_html_e( 'Reformat citation style', 'author-box-citation' ); ?></span>
-				<svg class="ck-abc__reformat-arrow" width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden="true" focusable="false"><path d="M1 5h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-			</a>
+			<?php if ( 'reformat' === $link_mode ) : ?>
+				<a class="ck-abc__reformat" href="<?php echo esc_url( $reformat ); ?>" target="_blank" rel="noopener noreferrer">
+					<span><?php esc_html_e( 'Reformat citation style', 'author-box-citation' ); ?></span>
+					<svg class="ck-abc__reformat-arrow" width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden="true" focusable="false"><path d="M1 5h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</a>
+			<?php endif; ?>
 
-			<?php $export_formats = class_exists( 'CITEKIT_ABC_Exports' ) ? CITEKIT_ABC_Exports::enabled_formats() : array(); ?>
 			<?php if ( ! empty( $export_formats ) && $post_id ) : ?>
 				<div class="ck-abc__exports" aria-label="<?php esc_attr_e( 'Export citation', 'author-box-citation' ); ?>">
 					<span class="ck-abc__exports-label"><?php esc_html_e( 'Export', 'author-box-citation' ); ?></span>

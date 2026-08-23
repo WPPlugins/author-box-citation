@@ -4,7 +4,7 @@
  * Plugin Name:       Cite This Article - Author Box
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.0.0
+ * Version:           2.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -21,9 +21,11 @@ if ( function_exists( 'abc_fs' ) ) {
     abc_fs()->set_basename( false, __FILE__ );
 } else {
     if ( !function_exists( 'abc_fs' ) ) {
+        // Create a helper function for easy SDK access.
         function abc_fs() {
             global $abc_fs;
             if ( !isset( $abc_fs ) ) {
+                // Include Freemius SDK.
                 require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
                 $abc_fs = fs_dynamic_init( array(
                     'id'               => '37029',
@@ -48,10 +50,13 @@ if ( function_exists( 'abc_fs' ) ) {
             }
             return $abc_fs;
         }
+
+        // Init Freemius.
         abc_fs();
+        // Signal that SDK was initiated.
         do_action( 'abc_fs_loaded' );
     }
-    define( 'CITEKIT_ABC_VERSION', '2.0.0' );
+    define( 'CITEKIT_ABC_VERSION', '2.2.0' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -61,17 +66,18 @@ if ( function_exists( 'abc_fs' ) ) {
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-shortcode.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-block.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-assets.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-exports.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-metadata.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-admin.php';
+    /**
+     * Boot the plugin.
+     */
     function citekit_abc_premium_bootstrap() {
         CITEKIT_ABC_Assets::init();
         CITEKIT_ABC_Shortcode::init();
         CITEKIT_ABC_Block::init();
-        if ( class_exists( 'CITEKIT_ABC_Exports' ) ) {
-            CITEKIT_ABC_Exports::init();
-        }
-        if ( class_exists( 'CITEKIT_ABC_Citation_Metadata' ) ) {
-            CITEKIT_ABC_Citation_Metadata::init();
-        }
+        CITEKIT_ABC_Exports::init();
+        CITEKIT_ABC_Citation_Metadata::init();
         if ( class_exists( 'CITEKIT_ABC_Placement' ) ) {
             CITEKIT_ABC_Placement::init();
         }

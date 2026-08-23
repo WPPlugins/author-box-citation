@@ -37,6 +37,8 @@ class CITEKIT_ABC_Shortcode {
 			'post_id'       => '',
 			'authors'       => '',
 			'author_images' => '',
+			'title'         => '',
+			'export'        => '',
 		);
 
 		$atts = shortcode_atts(
@@ -63,6 +65,8 @@ class CITEKIT_ABC_Shortcode {
 			'avatar_size'      => (string) $atts['avatar_size'],
 			'citation_authors' => (string) $atts['authors'],
 			'author_images'    => (string) $atts['author_images'],
+			'title'            => sanitize_text_field( (string) $atts['title'] ),
+			'export'           => (string) $atts['export'],
 			'post_id'          => $post_id,
 		);
 

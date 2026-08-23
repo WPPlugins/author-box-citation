@@ -291,6 +291,17 @@
 	color: var(--ck-muted);
 	margin: 0 0 0.55rem;
 }
+a.ck-abc__panel-label--link {
+	display: inline-block;
+	text-decoration: none;
+	cursor: pointer;
+}
+a.ck-abc__panel-label--link:hover,
+a.ck-abc__panel-label--link:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	outline: none;
+}
 .ck-abc__citation {
 	position: relative;
 	background: var(--ck-cite-bg);
@@ -379,7 +390,43 @@
 	.ck-abc__copy { position: static; margin-bottom: 0.6rem; }
 }
 
-
+/* ---- Export controls ---- */
+.ck-abc__exports {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.55rem;
+	margin-top: 0.85rem;
+	padding-top: 0.8rem;
+	border-top: 1px solid var(--ck-rule-soft);
+	font-family: var(--ck-sans);
+	font-size: 12.5px;
+}
+.ck-abc__exports-label {
+	font-family: var(--ck-mono);
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--ck-muted);
+	margin-right: 0.1rem;
+}
+.ck-abc a.ck-abc__export-link,
+.ck-abc a.ck-abc__export-link:visited {
+	color: var(--ck-ink) !important;
+	-webkit-text-fill-color: var(--ck-ink);
+	text-decoration: none;
+	border-bottom: 1px solid var(--ck-rule);
+}
+.ck-abc a.ck-abc__export-link:hover,
+.ck-abc a.ck-abc__export-link:focus,
+.ck-abc a.ck-abc__export-link:focus-visible,
+.ck-abc a.ck-abc__export-link:active {
+	color: var(--ck-ink) !important;
+	-webkit-text-fill-color: var(--ck-ink);
+	border-bottom-color: var(--ck-ink);
+	outline: none;
+}
 
 /* Keep citation dropdown links/buttons dark even when a theme applies broad
  * white hover colors to buttons or anchors. */
@@ -403,4 +450,13 @@
 .ck-abc a.ck-abc__reformat:active {
 	color: var(--ck-ink) !important;
 	-webkit-text-fill-color: var(--ck-ink);
+}
+.ck-abc a.ck-abc__panel-label,
+.ck-abc a.ck-abc__panel-label:visited,
+.ck-abc a.ck-abc__panel-label:hover,
+.ck-abc a.ck-abc__panel-label:focus,
+.ck-abc a.ck-abc__panel-label:focus-visible,
+.ck-abc a.ck-abc__panel-label:active {
+	color: var(--ck-muted) !important;
+	-webkit-text-fill-color: var(--ck-muted);
 }

@@ -1,0 +1,54 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "author-box-citation/cite-author-box",
+	"title": "Author Box with Citation",
+	"category": "widgets",
+	"icon": "id-alt",
+	"description": "An author box with multi-author display and a built-in 'Cite this article' toggle.",
+	"keywords": ["author", "bio", "citation", "cite", "co-authors"],
+	"textdomain": "author-box-citation",
+	"supports": {
+		"html": false,
+		"align": ["wide", "full"],
+		"spacing": {"margin": true, "padding": false}
+	},
+	"attributes": {
+		"name": {"type": "string", "default": ""},
+		"description": {"type": "string", "default": ""},
+		"tagline": {"type": "string", "default": ""},
+		"image": {"type": "string", "default": ""},
+		"imageId": {"type": "number"},
+		"layout": {
+			"type": "string",
+			"default": "horizontal",
+			"enum": ["horizontal", "vertical"]
+		},
+		"authorLayout": {
+			"type": "string",
+			"default": "combined",
+			"enum": ["combined", "individual"]
+		},
+		"imageMode": {
+			"type": "string",
+			"default": "single",
+			"enum": ["single", "individual", "none"]
+		},
+		"avatarShape": {
+			"type": "string",
+			"default": "round",
+			"enum": ["round", "square"]
+		},
+		"avatarSize": {
+			"type": "string",
+			"default": "md",
+			"enum": ["sm", "md", "lg"]
+		},
+		"citationAuthors": {"type": "string", "default": ""},
+		"authorImages": {"type": "array", "default": []},
+		"authorDescriptions": {"type": "object", "default": {}}
+	},
+	"editorScript": "file:./build/index.js",
+	"editorStyle": ["citekit-abc-style", "file:./build/editor.css"],
+	"style": "citekit-abc-style"
+}
