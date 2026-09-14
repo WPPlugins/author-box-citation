@@ -106,7 +106,35 @@
 		}
 	}
 
-	
+
+
+	/**
+	 * Switch the visible citation to another style.
+	 * @param {HTMLButtonElement} btn
+	 */
+	function handleStyle( btn ) {
+		var panelId = btn.getAttribute( 'data-panel' );
+		var text    = btn.getAttribute( 'data-citation' );
+		if ( ! panelId || ! text ) { return; }
+		var panel = document.getElementById( panelId );
+		if ( ! panel ) { return; }
+
+		var out = panel.querySelector( '.ck-abc__citation-text' );
+		if ( out ) { out.textContent = text; }
+
+		var copy = panel.querySelector( '.ck-abc__copy' );
+		if ( copy ) { copy.setAttribute( 'data-citation', text ); }
+
+		var group = btn.parentNode;
+		if ( group ) {
+			var all = group.querySelectorAll( '.ck-abc__style-btn' );
+			for ( var i = 0; i < all.length; i++ ) {
+				var on = all[ i ] === btn;
+				all[ i ].classList.toggle( 'is-active', on );
+				all[ i ].setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+			}
+		}
+	}
 
 	/**
 	 * Delegated click handler so dynamically-inserted boxes work too.
@@ -120,6 +148,12 @@
 			handleToggle( toggle );
 			return;
 		}
+		var styleBtn = e.target.closest( '.ck-abc__style-btn' );
+		if ( styleBtn ) {
+			e.preventDefault();
+			handleStyle( styleBtn );
+			return;
+		}
 		var copy = e.target.closest( '.ck-abc__copy' );
 		if ( copy ) {
 			e.preventDefault();
@@ -129,11 +163,11 @@
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', function () {
-			
+
 			document.addEventListener( 'click', onClick );
 		} );
 	} else {
-		
+
 		document.addEventListener( 'click', onClick );
 	}
 }() );

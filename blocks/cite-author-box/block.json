@@ -6,49 +6,154 @@
 	"category": "widgets",
 	"icon": "id-alt",
 	"description": "An author box with multi-author display and a built-in 'Cite this article' toggle.",
-	"keywords": ["author", "bio", "citation", "cite", "co-authors"],
+	"keywords": [
+		"author",
+		"bio",
+		"citation",
+		"cite",
+		"co-authors"
+	],
 	"textdomain": "author-box-citation",
 	"supports": {
 		"html": false,
-		"align": ["wide", "full"],
-		"spacing": {"margin": true, "padding": false}
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false
+		}
 	},
 	"attributes": {
-		"name": {"type": "string", "default": ""},
-		"description": {"type": "string", "default": ""},
-		"tagline": {"type": "string", "default": ""},
-		"image": {"type": "string", "default": ""},
-		"imageId": {"type": "number"},
+		"name": {
+			"type": "string",
+			"default": ""
+		},
+		"description": {
+			"type": "string",
+			"default": ""
+		},
+		"tagline": {
+			"type": "string",
+			"default": ""
+		},
+		"image": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number"
+		},
 		"layout": {
 			"type": "string",
 			"default": "horizontal",
-			"enum": ["horizontal", "vertical"]
+			"enum": [
+				"horizontal",
+				"vertical"
+			]
 		},
 		"authorLayout": {
 			"type": "string",
 			"default": "combined",
-			"enum": ["combined", "individual"]
+			"enum": [
+				"combined",
+				"individual"
+			]
 		},
 		"imageMode": {
 			"type": "string",
 			"default": "single",
-			"enum": ["single", "individual", "none"]
+			"enum": [
+				"single",
+				"individual",
+				"none"
+			]
 		},
 		"avatarShape": {
 			"type": "string",
 			"default": "round",
-			"enum": ["round", "square"]
+			"enum": [
+				"round",
+				"square"
+			]
 		},
 		"avatarSize": {
 			"type": "string",
 			"default": "md",
-			"enum": ["sm", "md", "lg"]
+			"enum": [
+				"sm",
+				"md",
+				"lg"
+			]
 		},
-		"citationAuthors": {"type": "string", "default": ""},
-		"authorImages": {"type": "array", "default": []},
-		"authorDescriptions": {"type": "object", "default": {}}
+		"citationAuthors": {
+			"type": "string",
+			"default": ""
+		},
+		"authorImages": {
+			"type": "array",
+			"default": []
+		},
+		"authorDescriptions": {
+			"type": "object",
+			"default": {}
+		},
+		"citationStyles": {
+			"type": "array",
+			"default": []
+		},
+		"styleSwitcher": {
+			"type": "boolean",
+			"default": false
+		},
+		"citeToggle": {
+			"type": "string",
+			"default": "rule",
+			"enum": [
+				"rule",
+				"boxed",
+				"inline",
+				"open"
+			]
+		},
+		"authorType": {
+			"type": "string",
+			"default": "person",
+			"enum": [
+				"person",
+				"organization"
+			]
+		},
+		"citationTitle": {
+			"type": "string",
+			"default": ""
+		},
+		"citationUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"published": {
+			"type": "string",
+			"default": ""
+		},
+		"site": {
+			"type": "string",
+			"default": ""
+		},
+		"showMore": {
+			"type": "string",
+			"default": ""
+		},
+		"moreLabel": {
+			"type": "string",
+			"default": ""
+		}
 	},
 	"editorScript": "file:./build/index.js",
-	"editorStyle": ["citekit-abc-style", "file:./build/editor.css"],
+	"editorStyle": [
+		"citekit-abc-style",
+		"file:./build/editor.css"
+	],
 	"style": "citekit-abc-style"
 }

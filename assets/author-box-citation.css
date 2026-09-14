@@ -95,6 +95,124 @@
 	margin-top: 0.9rem;
 }
 
+/* ---- Citation-only presentation ----
+ * [cite_this_article] / citekit_abc_citation(): the citation with no author
+ * presentation, for sites that supply their own author block. Drops the card
+ * rules and outer spacing so it can sit directly beneath existing markup.
+ */
+.ck-abc--citation-only {
+	margin: 1.75rem 0;
+	padding: 0;
+	border-top: 0;
+	border-bottom: 0;
+}
+.ck-abc--citation-only .ck-abc__citation-area { margin-top: 0; }
+.ck-abc--citation-only .ck-abc__cite-toggle {
+	padding-top: 0.3rem;
+	padding-bottom: 0.3rem;
+}
+.ck-abc--citation-text .ck-abc__citation-text { color: var(--ck-ink-soft); }
+
+/* ---- Citation control row ----
+ * The CiteKit mark precedes the "Cite this article" control and carries the
+ * outbound link; the control itself stays a plain button.
+ */
+.ck-abc__cite-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.ck-abc__brand {
+	display: inline-flex;
+	align-items: center;
+	color: var(--ck-muted);
+	text-decoration: none;
+	line-height: 0;
+}
+.ck-abc__brand:hover,
+.ck-abc__brand:focus-visible { color: var(--ck-ink); }
+.ck-abc .ck-abc__brand-icon { display: block; }
+.ck-abc__cite-heading {
+	font-family: var(--ck-mono);
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--ck-ink);
+}
+/* Boxed: the border lives on the row, so the mark sits inside the box with
+ * the label. The mark stays a sibling anchor rather than nesting inside the
+ * button, which would be invalid markup.
+ */
+.ck-abc__cite-row--boxed {
+	display: inline-flex;
+	border: 1px solid var(--ck-rule);
+	border-radius: 3px;
+	padding: 0.5rem 0.75rem;
+	gap: 0.5rem;
+}
+.ck-abc__cite-row--boxed:hover,
+.ck-abc__cite-row--boxed:focus-within { border-color: var(--ck-ink); }
+.ck-abc__cite-toggle--boxed {
+	border-bottom: 0;
+	padding: 0;
+}
+.ck-abc__cite-toggle--boxed::before { display: none; }
+.ck-abc__brand-img {
+	display: block;
+	height: 16px;
+	width: auto;
+	max-width: 90px;
+	object-fit: contain;
+}
+.ck-abc__cite-toggle--inline {
+	font-family: var(--ck-sans);
+	font-size: 14.5px;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* ---- Citation style switcher ---- */
+.ck-abc__styles {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+	margin: 0 0 0.7rem;
+}
+.ck-abc__styles-label {
+	font-family: var(--ck-mono);
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--ck-muted);
+}
+.ck-abc button.ck-abc__style-btn {
+	font-family: var(--ck-mono);
+	font-size: 10.5px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--ck-rule);
+	border-radius: 2px;
+	background: var(--ck-cite-btn);
+	color: var(--ck-text);
+	cursor: pointer;
+	line-height: 1;
+}
+.ck-abc button.ck-abc__style-btn:hover,
+.ck-abc button.ck-abc__style-btn:focus-visible {
+	border-color: var(--ck-ink);
+	color: var(--ck-ink);
+}
+.ck-abc button.ck-abc__style-btn.is-active {
+	background: var(--ck-ink);
+	border-color: var(--ck-ink);
+	color: var(--ck-cite-btn);
+}
+
 /* ---- Combined author layout ---- */
 .ck-abc__inner {
 	display: grid;
@@ -218,6 +336,29 @@
 }
 .ck-abc__description p { margin: 0 0 0.5rem; }
 .ck-abc__description p:last-child { margin-bottom: 0; }
+
+/* ---- "More from" author archive links ---- */
+.ck-abc__more {
+	font-family: var(--ck-sans);
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+	color: var(--ck-text);
+	margin: 0.25rem 0 0;
+}
+.ck-abc a.ck-abc__more-link,
+.ck-abc a.ck-abc__more-link:visited {
+	color: var(--ck-ink) !important;
+	-webkit-text-fill-color: var(--ck-ink);
+	text-decoration: none;
+	border-bottom: 1px solid var(--ck-rule);
+}
+.ck-abc a.ck-abc__more-link:hover,
+.ck-abc a.ck-abc__more-link:focus-visible,
+.ck-abc a.ck-abc__more-link:active {
+	border-bottom-color: var(--ck-ink);
+	outline: none;
+}
 
 /* ---- Cite toggle ---- */
 .ck-abc__cite-toggle {
@@ -459,4 +600,69 @@ a.ck-abc__panel-label--link:focus-visible {
 .ck-abc a.ck-abc__panel-label:active {
 	color: var(--ck-muted) !important;
 	-webkit-text-fill-color: var(--ck-muted);
+}
+
+/* ---- Author archive header ----
+ * The archive author's profile in the archive header: no citation, website
+ * and post count underneath. Used by the "author profile in the archive
+ * header" setting, the Author Archive Header block, and
+ * citekit_abc_author_archive_header().
+ */
+.ck-abc--archive {
+	margin: 0 0 2.5rem;
+	padding: 0 0 1.75rem;
+	border-top: 0;
+	text-align: left;
+}
+.ck-abc--archive .ck-abc__inner { align-items: center; }
+.ck-abc--archive .ck-abc__eyebrow { margin-bottom: 0.6rem; }
+.ck-abc--archive .ck-abc__name {
+	font-size: clamp(30px, 4vw, 40px);
+	margin: 0 0 0.6rem;
+}
+.ck-abc--archive .ck-abc__description {
+	font-size: 17px;
+	max-width: 62ch;
+	margin-bottom: 0.8rem;
+}
+.ck-abc__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 1.25rem;
+	margin: 0;
+	font-family: var(--ck-sans);
+	font-size: 14.5px;
+	font-weight: 500;
+	color: var(--ck-text);
+}
+.ck-abc a.ck-abc__meta-link,
+.ck-abc a.ck-abc__meta-link:visited {
+	color: var(--ck-ink) !important;
+	-webkit-text-fill-color: var(--ck-ink);
+	text-decoration: none;
+	border-bottom: 1px solid var(--ck-rule);
+}
+.ck-abc a.ck-abc__meta-link:hover,
+.ck-abc a.ck-abc__meta-link:focus-visible {
+	border-bottom-color: var(--ck-ink);
+	outline: none;
+}
+@media (max-width: 600px) {
+	.ck-abc--archive .ck-abc__inner {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1rem;
+	}
+}
+
+/* Classic themes, under the theme's own heading: no name (the heading
+ * already shows it). When it lands just before the post list, it may sit
+ * inside the theme's grid or flex wrapper, so it claims a full row there. */
+.ck-abc--archive-inline {
+	margin: 1rem 0 2rem;
+	padding: 0 0 1.5rem;
+	grid-column: 1 / -1;
+	flex: 0 0 100%;
+	width: 100%;
+	max-width: 100%;
 }

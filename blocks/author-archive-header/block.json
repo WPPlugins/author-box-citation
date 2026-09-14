@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "author-box-citation/author-archive-header",
+	"title": "Author Archive Header",
+	"category": "theme",
+	"icon": "id",
+	"description": "The profile of the author whose archive is being viewed: photo, name, bio, website, and post count. Shows nothing outside author archives.",
+	"keywords": [
+		"author",
+		"archive",
+		"profile",
+		"bio"
+	],
+	"textdomain": "author-box-citation",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false
+		}
+	},
+	"editorScript": "file:./build/index.js",
+	"editorStyle": "citekit-abc-style",
+	"style": "citekit-abc-style",
+	"attributes": {
+		"level": {
+			"type": "number",
+			"default": 1,
+			"enum": [
+				1,
+				2,
+				3
+			]
+		}
+	}
+}

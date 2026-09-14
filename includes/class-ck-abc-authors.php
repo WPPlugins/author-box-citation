@@ -221,41 +221,55 @@ class CITEKIT_ABC_Authors {
 		}
 
 		foreach ( $coauthors as $author ) {
-			if ( ! is_object( $author ) ) {
-				continue;
+			$normalized = self::normalize_coauthor( $author );
+			if ( null !== $normalized ) {
+				$resolved[] = $normalized;
 			}
-
-			$name = isset( $author->display_name ) ? sanitize_text_field( $author->display_name ) : '';
-			if ( '' === $name ) {
-				continue;
-			}
-
-			$user_id = isset( $author->ID ) ? absint( $author->ID ) : 0;
-			$avatar  = '';
-			if ( $user_id && ( ! isset( $author->type ) || 'guest-author' !== $author->type ) ) {
-				$avatar = get_avatar_url( $user_id, array( 'size' => 192 ) );
-			}
-
-			$description = '';
-			if ( isset( $author->description ) ) {
-				$description = wp_kses_post( (string) $author->description );
-			} elseif ( $user_id ) {
-				$description = wp_kses_post( (string) get_the_author_meta( 'description', $user_id ) );
-			}
-
-			$resolved[] = array(
-				'display_name'   => $name,
-				'given_name'     => isset( $author->first_name ) ? sanitize_text_field( $author->first_name ) : '',
-				'family_name'    => isset( $author->last_name ) ? sanitize_text_field( $author->last_name ) : '',
-				'user_id'        => $user_id,
-				'avatar'         => $avatar,
-				'description'    => $description,
-				'source'         => 'co-authors-plus',
-				'coauthor_object'=> $author,
-			);
 		}
 
 		return $resolved;
+	}
+
+	/**
+	 * Normalize one Co-Authors Plus author object (a guest author or a mapped
+	 * WordPress user) into a Cite This Article author.
+	 *
+	 * @param mixed $author Co-Authors Plus author object.
+	 * @return array<string,mixed>|null
+	 */
+	private static function normalize_coauthor( $author ) {
+		if ( ! is_object( $author ) ) {
+			return null;
+		}
+
+		$name = isset( $author->display_name ) ? sanitize_text_field( $author->display_name ) : '';
+		if ( '' === $name ) {
+			return null;
+		}
+
+		$user_id = isset( $author->ID ) ? absint( $author->ID ) : 0;
+		$avatar  = '';
+		if ( $user_id && ( ! isset( $author->type ) || 'guest-author' !== $author->type ) ) {
+			$avatar = get_avatar_url( $user_id, array( 'size' => 192 ) );
+		}
+
+		$description = '';
+		if ( isset( $author->description ) ) {
+			$description = wp_kses_post( (string) $author->description );
+		} elseif ( $user_id ) {
+			$description = wp_kses_post( (string) get_the_author_meta( 'description', $user_id ) );
+		}
+
+		return array(
+			'display_name'   => $name,
+			'given_name'     => isset( $author->first_name ) ? sanitize_text_field( $author->first_name ) : '',
+			'family_name'    => isset( $author->last_name ) ? sanitize_text_field( $author->last_name ) : '',
+			'user_id'        => $user_id,
+			'avatar'         => $avatar,
+			'description'    => $description,
+			'source'         => 'co-authors-plus',
+			'coauthor_object'=> $author,
+		);
 	}
 
 	/**
@@ -269,23 +283,139 @@ class CITEKIT_ABC_Authors {
 		if ( ! $author_id ) {
 			return array();
 		}
+		$author = self::from_user( $author_id );
+		return null === $author ? array() : array( $author );
+	}
 
-		$name = get_the_author_meta( 'display_name', $author_id );
+	/**
+	 * Normalize a WordPress user into a Cite This Article author.
+	 *
+	 * @param int $user_id User ID.
+	 * @return array<string,mixed>|null
+	 */
+	private static function from_user( $user_id ) {
+		$user_id = absint( $user_id );
+		if ( ! $user_id ) {
+			return null;
+		}
+
+		$name = get_the_author_meta( 'display_name', $user_id );
 		if ( '' === (string) $name ) {
-			return array();
+			return null;
 		}
 
 		return array(
-			array(
-				'display_name' => sanitize_text_field( $name ),
-				'given_name'   => sanitize_text_field( get_the_author_meta( 'first_name', $author_id ) ),
-				'family_name'  => sanitize_text_field( get_the_author_meta( 'last_name', $author_id ) ),
-				'user_id'      => $author_id,
-				'avatar'       => get_avatar_url( $author_id, array( 'size' => 192 ) ),
-				'description'  => wp_kses_post( (string) get_the_author_meta( 'description', $author_id ) ),
-				'source'       => 'wordpress',
-			),
+			'display_name' => sanitize_text_field( $name ),
+			'given_name'   => sanitize_text_field( get_the_author_meta( 'first_name', $user_id ) ),
+			'family_name'  => sanitize_text_field( get_the_author_meta( 'last_name', $user_id ) ),
+			'user_id'      => $user_id,
+			'avatar'       => get_avatar_url( $user_id, array( 'size' => 192 ) ),
+			'description'  => wp_kses_post( (string) get_the_author_meta( 'description', $user_id ) ),
+			'source'       => 'wordpress',
 		);
+	}
+
+	/**
+	 * The author an author archive belongs to, normalized like any other
+	 * author, or null when the current request isn't an author archive.
+	 *
+	 * Co-Authors Plus swaps the queried object for its own author object on
+	 * guest-author archives (and on accounts linked to a guest profile), so
+	 * that object is honoured whatever the author-source setting says: the
+	 * archive belongs to that person either way.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	public static function archive_author() {
+		if ( ! is_author() ) {
+			return null;
+		}
+		return self::from_archive_object( get_queried_object() );
+	}
+
+	/**
+	 * Normalize an author archive's queried object.
+	 *
+	 * @param mixed $object WP_User or Co-Authors Plus author object.
+	 * @return array<string,mixed>|null
+	 */
+	public static function from_archive_object( $object ) {
+		if ( $object instanceof WP_User ) {
+			return self::from_user( $object->ID );
+		}
+		if ( is_object( $object ) && isset( $object->type ) && 'guest-author' === $object->type ) {
+			return self::normalize_coauthor( $object );
+		}
+		if ( is_object( $object ) && ! empty( $object->ID ) ) {
+			return self::from_user( (int) $object->ID );
+		}
+		$author_id = absint( get_query_var( 'author' ) );
+		return $author_id ? self::from_user( $author_id ) : null;
+	}
+
+	/**
+	 * The author's archive URL ("all posts by this author"), or '' when the
+	 * author has none: manual names and the site-name fallback don't.
+	 *
+	 * Co-Authors Plus filters author links, so passing the co-author's
+	 * nicename yields the right URL for guest authors too.
+	 *
+	 * @param array $author Normalized author.
+	 * @return string
+	 */
+	public static function author_url( array $author ) {
+		$source = isset( $author['source'] ) ? $author['source'] : '';
+		if ( 'co-authors-plus' === $source && ! empty( $author['coauthor_object'] ) && is_object( $author['coauthor_object'] ) ) {
+			$o = $author['coauthor_object'];
+			if ( ! empty( $o->ID ) && ! empty( $o->user_nicename ) ) {
+				return (string) get_author_posts_url( (int) $o->ID, (string) $o->user_nicename );
+			}
+		}
+		if ( in_array( $source, array( 'wordpress', 'co-authors-plus' ), true ) && ! empty( $author['user_id'] ) ) {
+			return (string) get_author_posts_url( (int) $author['user_id'] );
+		}
+		return '';
+	}
+
+	/**
+	 * The author's own website from their profile, or ''.
+	 *
+	 * @param array $author Normalized author.
+	 * @return string
+	 */
+	public static function website( array $author ) {
+		$url = '';
+		if ( ! empty( $author['coauthor_object'] ) && is_object( $author['coauthor_object'] ) && ! empty( $author['coauthor_object']->website ) ) {
+			$url = (string) $author['coauthor_object']->website;
+		} elseif ( ! empty( $author['user_id'] ) && in_array( $author['source'] ?? '', array( 'wordpress', 'co-authors-plus' ), true ) ) {
+			$url = (string) get_the_author_meta( 'user_url', (int) $author['user_id'] );
+		}
+		return esc_url_raw( $url );
+	}
+
+	/**
+	 * How many published posts the author's archive lists, or null when it
+	 * can't be counted (the link is then shown rather than hidden).
+	 *
+	 * @param array $author Normalized author.
+	 * @return int|null
+	 */
+	public static function archive_post_count( array $author ) {
+		$source = isset( $author['source'] ) ? $author['source'] : '';
+		if ( 'co-authors-plus' === $source && ! empty( $author['coauthor_object'] ) ) {
+			global $coauthors_plus;
+			if ( is_object( $coauthors_plus ) && method_exists( $coauthors_plus, 'get_author_term' ) ) {
+				$term = $coauthors_plus->get_author_term( $author['coauthor_object'] );
+				if ( $term && isset( $term->count ) ) {
+					return (int) $term->count;
+				}
+			}
+			return null;
+		}
+		if ( 'wordpress' === $source && ! empty( $author['user_id'] ) ) {
+			return (int) count_user_posts( (int) $author['user_id'], 'post', true );
+		}
+		return null;
 	}
 
 	/**
@@ -315,16 +445,6 @@ class CITEKIT_ABC_Authors {
 
 		$last = array_pop( $names );
 		return implode( ', ', $names ) . ', ' . __( 'and', 'author-box-citation' ) . ' ' . $last;
-	}
-
-	/**
-	 * Format authors for the plugin's default human-readable citation.
-	 *
-	 * @param array $authors Normalized authors.
-	 * @return string
-	 */
-	public static function citation_list( array $authors ) {
-		return self::display_list( $authors );
 	}
 
 	/**

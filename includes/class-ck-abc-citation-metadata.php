@@ -39,7 +39,7 @@ class CITEKIT_ABC_Citation_Metadata {
 	 * @param array $available Post-type keys.
 	 * @return array
 	 */
-	private static function allowed_post_types( array $available ) {
+	public static function allowed_post_types( array $available ) {
 		return self::cpt_supported() ? $available : array_values( array_intersect( $available, array( 'post' ) ) );
 	}
 
@@ -58,14 +58,21 @@ class CITEKIT_ABC_Citation_Metadata {
 
 	public static function render_settings( array $options, array $post_types ) {
 		?>
-		<hr />
-		<h2><?php esc_html_e( 'Citation-aware page metadata', 'author-box-citation' ); ?></h2>
-		<p><?php esc_html_e( 'Expose article title, authors, publication date, URL and publisher in citation_* meta tags so reference managers and citation tools can recognize the page automatically.', 'author-box-citation' ); ?></p>
+		<h2><?php esc_html_e( 'Page metadata', 'author-box-citation' ); ?></h2>
+		<p><?php esc_html_e( 'Help reference managers and search engines understand who wrote each article.', 'author-box-citation' ); ?></p>
 		<table class="form-table" role="presentation">
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Citation metadata', 'author-box-citation' ); ?></th>
-				<td><label><input type="checkbox" name="<?php echo esc_attr( CITEKIT_ABC_Admin::OPTION_KEY ); ?>[citation_metadata_enabled]" value="1" <?php checked( ! empty( $options['citation_metadata_enabled'] ) ); ?> /> <?php esc_html_e( 'Output citation-aware metadata on selected content types.', 'author-box-citation' ); ?></label></td>
+				<td>
+					<label><input type="checkbox" name="<?php echo esc_attr( CITEKIT_ABC_Admin::OPTION_KEY ); ?>[citation_metadata_enabled]" value="1" <?php checked( ! empty( $options['citation_metadata_enabled'] ) ); ?> /> <?php esc_html_e( 'Output citation metadata', 'author-box-citation' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Adds the article’s title, authors, date, URL and publisher as citation_* meta tags, so tools such as Zotero save it accurately.', 'author-box-citation' ); ?></p>
+				</td>
 			</tr>
+			<?php
+			if ( class_exists( 'CITEKIT_ABC_Schema' ) ) {
+				CITEKIT_ABC_Schema::render_settings_row( $options );
+			}
+			?>
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Content types', 'author-box-citation' ); ?></th>
 				<td>
@@ -74,7 +81,7 @@ class CITEKIT_ABC_Citation_Metadata {
 						<?php if ( ! in_array( $post_type, $allowed, true ) ) { continue; } ?>
 						<label style="display:inline-block;margin:0 18px 8px 0"><input type="checkbox" name="<?php echo esc_attr( CITEKIT_ABC_Admin::OPTION_KEY ); ?>[citation_metadata_post_types][]" value="<?php echo esc_attr( $post_type ); ?>" <?php checked( in_array( $post_type, (array) $options['citation_metadata_post_types'], true ) ); ?> /> <?php echo esc_html( $label ); ?> <code><?php echo esc_html( $post_type ); ?></code></label>
 					<?php endforeach; ?>
-					<p class="description"><?php esc_html_e( 'Use this on content you want readers to save accurately into tools such as Zotero and other metadata-aware reference managers.', 'author-box-citation' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Citation metadata and author schema are added to these content types.', 'author-box-citation' ); ?></p>
 				</td>
 			</tr>
 		</table>
@@ -132,7 +139,7 @@ class CITEKIT_ABC_Citation_Metadata {
 	 * when the post contains one. Automatic placement has no manual override,
 	 * so the normal WordPress / Co-Authors Plus resolver is used there.
 	 */
-	private static function manual_authors_for_post( $post_id ) {
+	public static function manual_authors_for_post( $post_id ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return '';

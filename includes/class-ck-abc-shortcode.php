@@ -39,6 +39,16 @@ class CITEKIT_ABC_Shortcode {
 			'author_images' => '',
 			'title'         => '',
 			'export'        => '',
+			'style'         => '',
+			'style_switcher'=> '',
+			'toggle'        => '',
+			'author_type'   => '',
+			'citation_title'=> '',
+			'citation_url'  => '',
+			'published'     => '',
+			'site'          => '',
+			'show_more'     => '',
+			'more_label'    => '',
 		);
 
 		$atts = shortcode_atts(
@@ -49,7 +59,7 @@ class CITEKIT_ABC_Shortcode {
 
 		$image_url   = self::resolve_image( $atts['image_id'], $atts['image'] );
 		$description = self::resolve_description( $atts['description'], $content );
-		$post_id     = self::resolve_post_id( $atts['post_id'] );
+		$post_id     = CITEKIT_ABC_Citation::citable_post_id( $atts['post_id'] );
 
 		CITEKIT_ABC_Assets::mark_used();
 
@@ -67,12 +77,18 @@ class CITEKIT_ABC_Shortcode {
 			'author_images'    => (string) $atts['author_images'],
 			'title'            => sanitize_text_field( (string) $atts['title'] ),
 			'export'           => (string) $atts['export'],
+			'style'            => (string) $atts['style'],
+			'style_switcher'   => (string) $atts['style_switcher'],
+			'toggle'           => strtolower( trim( (string) $atts['toggle'] ) ),
+			'author_type'      => (string) $atts['author_type'],
+			'citation_title'   => (string) $atts['citation_title'],
+			'citation_url'     => (string) $atts['citation_url'],
+			'published'        => (string) $atts['published'],
+			'site'             => (string) $atts['site'],
 			'post_id'          => $post_id,
+			'show_more'        => (string) $atts['show_more'],
+			'more_label'       => sanitize_text_field( (string) $atts['more_label'] ),
 		);
-
-		if ( $post_id ) {
-			return self::render_in_post_context( $post_id, $render_args );
-		}
 
 		return CITEKIT_ABC_Renderer::render( $render_args );
 	}
@@ -107,31 +123,5 @@ class CITEKIT_ABC_Shortcode {
 			return wp_kses_post( (string) $attr_description );
 		}
 		return '';
-	}
-
-	private static function resolve_post_id( $raw ) {
-		if ( '' === (string) $raw || ! is_numeric( $raw ) ) {
-			return 0;
-		}
-		$id = (int) $raw;
-		if ( $id <= 0 ) {
-			return 0;
-		}
-		return get_post_status( $id ) ? $id : 0;
-	}
-
-	private static function render_in_post_context( $post_id, array $render_args ) {
-		global $post;
-		$previous = $post;
-		$post     = get_post( $post_id );
-		setup_postdata( $post );
-
-		$output = CITEKIT_ABC_Renderer::render( $render_args );
-
-		$post = $previous;
-		if ( $previous ) {
-			setup_postdata( $previous );
-		}
-		return $output;
 	}
 }

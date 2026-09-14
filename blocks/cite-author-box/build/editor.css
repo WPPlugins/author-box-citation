@@ -12,15 +12,6 @@
 	cursor: default;
 }
 
-/* The block editor's default block padding is fine; we don't need to fight it.
-   Make sure the front-end's transparent background plays nicely against the
-   editor canvas. */
-.ck-abc-editor-wrap .ck-abc {
-	/* Subtle paper feel inside the editor only, to separate the box from
-	   surrounding blocks visually without changing front-end appearance. */
-	background-image: linear-gradient(0deg, transparent, transparent);
-}
-
 /* ---- Editable field affordances ----
    Hover = ghost outline. Focus = solid outline. These make the three
    RichText fields read as inputs without contradicting the front-end look. */

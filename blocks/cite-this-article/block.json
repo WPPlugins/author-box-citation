@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "author-box-citation/cite-this-article",
+	"title": "Cite This Article",
+	"category": "widgets",
+	"icon": "editor-quote",
+	"description": "The 'Cite this article' citation on its own, with no author box.",
+	"keywords": ["citation", "cite", "reference", "apa", "mla"],
+	"textdomain": "author-box-citation",
+	"supports": {
+		"html": false,
+		"align": ["wide", "full"],
+		"spacing": {"margin": true, "padding": false},
+		"multiple": true
+	},
+	"attributes": {
+		"display": {"type": "string", "default": "panel", "enum": ["panel", "text"]},
+		"toggle": {"type": "string", "default": "rule", "enum": ["rule", "boxed", "inline", "open"]},
+		"label": {"type": "string", "default": ""},
+		"styles": {"type": "array", "default": []},
+		"styleSwitcher": {"type": "boolean", "default": false},
+		"hideExports": {"type": "boolean", "default": false},
+		"author": {"type": "string", "default": ""},
+		"authorType": {"type": "string", "default": "person", "enum": ["person", "organization"]},
+		"citationTitle": {"type": "string", "default": ""},
+		"citationUrl": {"type": "string", "default": ""},
+		"published": {"type": "string", "default": ""},
+		"site": {"type": "string", "default": ""}
+	},
+	"editorScript": "file:./build/index.js",
+	"editorStyle": ["citekit-abc-style", "file:./build/editor.css"],
+	"style": "citekit-abc-style"
+}

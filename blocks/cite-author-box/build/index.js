@@ -26,9 +26,34 @@
 	var TextareaControl = wp.components.TextareaControl;
 	var Button = wp.components.Button;
 	var SelectControl = wp.components.SelectControl;
+	var CheckboxControl = wp.components.CheckboxControl;
+	var ToggleControl = wp.components.ToggleControl;
 	var ToggleGroupControl = wp.components.__experimentalToggleGroupControl;
 	var ToggleGroupOption = wp.components.__experimentalToggleGroupControlOption;
 	var __ = wp.i18n.__;
+
+	var CITATION_STYLES = [
+		{ key: 'house', label: __( 'House style', 'author-box-citation' ) },
+		{ key: 'apa', label: __( 'APA', 'author-box-citation' ) },
+		{ key: 'mla', label: __( 'MLA', 'author-box-citation' ) },
+		{ key: 'chicago', label: __( 'Chicago', 'author-box-citation' ) },
+		{ key: 'harvard', label: __( 'Harvard', 'author-box-citation' ) }
+	];
+
+	/**
+	 * Toggle a citation style, preserving pick order — the first entry is the
+	 * style that renders, matching style="chicago|apa|mla" in the shortcode.
+	 */
+	function toggleCitationStyle( current, key ) {
+		var next = ( current || [] ).slice();
+		var at = next.indexOf( key );
+		if ( at > -1 ) {
+			next.splice( at, 1 );
+		} else {
+			next.push( key );
+		}
+		return next;
+	}
 
 	function segmented( props ) {
 		if ( ToggleGroupControl && ToggleGroupOption ) {
@@ -299,6 +324,118 @@
 					} )
 				),
 
+				el(
+					PanelBody,
+					{ title: __( 'More posts link', 'author-box-citation' ), initialOpen: false },
+					el( SelectControl, {
+						label: __( 'Link to each author’s other posts', 'author-box-citation' ),
+						value: attributes.showMore || '',
+						options: [
+							{ label: __( 'Use the site default', 'author-box-citation' ), value: '' },
+							{ label: __( 'Show', 'author-box-citation' ), value: 'true' },
+							{ label: __( 'Hide', 'author-box-citation' ), value: 'false' }
+						],
+						help: __( 'Authors with no other published posts, and authors typed in by hand, get no link.', 'author-box-citation' ),
+						onChange: function ( value ) { setAttributes( { showMore: value } ); }
+					} ),
+					attributes.showMore !== 'false' && el( TextControl, {
+						label: __( 'Link text', 'author-box-citation' ),
+						value: attributes.moreLabel || '',
+						placeholder: __( 'More from %s', 'author-box-citation' ),
+						help: __( '%s is replaced with the author’s name.', 'author-box-citation' ),
+						onChange: function ( value ) { setAttributes( { moreLabel: value } ); }
+					} )
+				),
+
+				el(
+					PanelBody,
+					{ title: __( 'Citation style', 'author-box-citation' ), initialOpen: false },
+					el(
+						'p',
+						{ style: { fontSize: '12px', margin: '0 0 8px' } },
+						__( 'Leave all unchecked to use the site default. The first style you check is the one readers see.', 'author-box-citation' )
+					),
+					CITATION_STYLES.map( function ( style ) {
+						var picked = ( attributes.citationStyles || [] ).indexOf( style.key ) > -1;
+						var position = picked ? ( attributes.citationStyles || [] ).indexOf( style.key ) + 1 : null;
+						return el( CheckboxControl, {
+							key: style.key,
+							label: picked && ( attributes.citationStyles || [] ).length > 1 ? style.label + ' (' + position + ')' : style.label,
+							checked: picked,
+							onChange: function () {
+								var next = toggleCitationStyle( attributes.citationStyles, style.key );
+								setAttributes( {
+									citationStyles: next,
+									styleSwitcher: next.length > 1 ? attributes.styleSwitcher : false
+								} );
+							}
+						} );
+					} ),
+					el( ToggleControl, {
+						label: __( 'Let readers switch styles', 'author-box-citation' ),
+						checked: !! attributes.styleSwitcher && ( attributes.citationStyles || [] ).length > 1,
+						disabled: ( attributes.citationStyles || [] ).length < 2,
+						help: ( attributes.citationStyles || [] ).length > 1
+							? __( 'Shows style buttons inside the citation panel.', 'author-box-citation' )
+							: __( 'Check two or more styles to enable this.', 'author-box-citation' ),
+						onChange: function ( value ) { setAttributes( { styleSwitcher: value } ); }
+					} ),
+					el( SelectControl, {
+						label: __( 'Cite this article control', 'author-box-citation' ),
+						value: attributes.citeToggle || 'rule',
+						options: [
+							{ label: __( 'Underlined label', 'author-box-citation' ), value: 'rule' },
+							{ label: __( 'Boxed', 'author-box-citation' ), value: 'boxed' },
+							{ label: __( 'Inline link', 'author-box-citation' ), value: 'inline' },
+							{ label: __( 'Always open', 'author-box-citation' ), value: 'open' }
+						],
+						onChange: function ( value ) { setAttributes( { citeToggle: value } ); }
+					} )
+				),
+
+				el(
+					PanelBody,
+					{ title: __( 'What to cite', 'author-box-citation' ), initialOpen: false },
+					el(
+						'p',
+						{ style: { fontSize: '12px', margin: '0 0 8px' } },
+						__( 'Leave blank to cite this post. Fill any field to override just that part of the citation.', 'author-box-citation' )
+					),
+					el( SelectControl, {
+						label: __( 'Author type', 'author-box-citation' ),
+						value: attributes.authorType || 'person',
+						options: [
+							{ label: __( 'People', 'author-box-citation' ), value: 'person' },
+							{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' }
+						],
+						help: __( 'Organizations are never inverted or shortened to initials.', 'author-box-citation' ),
+						onChange: function ( value ) { setAttributes( { authorType: value } ); }
+					} ),
+					el( TextControl, {
+						label: __( 'Title', 'author-box-citation' ),
+						value: attributes.citationTitle || '',
+						onChange: function ( value ) { setAttributes( { citationTitle: value } ); }
+					} ),
+					el( TextControl, {
+						label: __( 'URL', 'author-box-citation' ),
+						type: 'url',
+						value: attributes.citationUrl || '',
+						onChange: function ( value ) { setAttributes( { citationUrl: value } ); }
+					} ),
+					el( TextControl, {
+						label: __( 'Published', 'author-box-citation' ),
+						value: attributes.published || '',
+						placeholder: 'YYYY-MM-DD',
+						help: __( 'A full date or a bare year.', 'author-box-citation' ),
+						onChange: function ( value ) { setAttributes( { published: value } ); }
+					} ),
+					el( TextControl, {
+						label: __( 'Site name', 'author-box-citation' ),
+						value: attributes.site || '',
+						onChange: function ( value ) { setAttributes( { site: value } ); }
+					} )
+				),
+
 				authorLayout === 'combined' && el(
 					PanelBody,
 					{ title: __( 'Combined author content', 'author-box-citation' ), initialOpen: true },
@@ -384,6 +521,21 @@
 				)
 			);
 
+			// Preview of the "More from …" line. The editor can't know each
+			// author's post count, so it previews the link whenever it's
+			// switched on for this box; the front end hides it where it
+			// would lead nowhere.
+			var moreLabel = attributes.moreLabel || __( 'More from %s', 'author-box-citation' );
+			if ( moreLabel.indexOf( '%s' ) === -1 ) { moreLabel += ' %s'; }
+			var morePreview = function ( names ) {
+				if ( attributes.showMore !== 'true' || ! names.length ) { return null; }
+				return el( 'p', { className: 'ck-abc__more' },
+					el( 'a', { className: 'ck-abc__more-link', href: '#', onClick: function ( e ) { e.preventDefault(); } },
+						moreLabel.replace( '%s', names.join( names.length === 2 ? ' and ' : ', ' ) )
+					)
+				);
+			};
+
 			var previewBody;
 			if ( authorLayout === 'individual' ) {
 				var previewAuthors = editorAuthors.length ? editorAuthors : [ { display_name: __( 'Automatic authors resolve on the front end', 'author-box-citation' ), description: '', avatar: '', source: 'placeholder' } ];
@@ -401,6 +553,7 @@
 								el( 'div', { className: 'ck-abc__author-body' },
 									el( 'h3', { className: 'ck-abc__name' }, authorName ),
 									previewDescription && el( 'div', { className: 'ck-abc__description' }, previewDescription ),
+									! manualAuthors.length && author.source !== 'placeholder' && morePreview( [ authorName ] ),
 									author.source === 'placeholder' && el( 'div', { className: 'ck-abc__editor-hint' }, __( 'Co-Authors Plus/WordPress names, avatars and bios appear here when the post is rendered.', 'author-box-citation' ) )
 								)
 							);
@@ -419,6 +572,7 @@
 						el( RichText, { tagName: 'h3', className: 'ck-abc__name', value: attributes.name, onChange: function ( value ) { setAttributes( { name: value } ); }, placeholder: combinedName, allowedFormats: [] } ),
 						el( RichText, { tagName: 'div', className: 'ck-abc__tagline', value: attributes.tagline, onChange: function ( value ) { setAttributes( { tagline: value } ); }, placeholder: __( 'Optional tagline…', 'author-box-citation' ), allowedFormats: [] } ),
 						el( RichText, { tagName: 'div', className: 'ck-abc__description', value: attributes.description, onChange: function ( value ) { setAttributes( { description: value } ); }, placeholder: __( 'Shared author or group description…', 'author-box-citation' ), allowedFormats: [ 'core/bold', 'core/italic', 'core/link' ] } ),
+						! manualAuthors.length && morePreview( editorAuthors.map( function ( a ) { return a.display_name; } ).filter( Boolean ) ),
 						citePreview
 					)
 				);

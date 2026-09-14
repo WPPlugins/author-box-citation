@@ -33,7 +33,6 @@ class CITEKIT_ABC_Exports {
 
 	public static function render_settings( array $options, array $post_types ) {
 		?>
-		<hr />
 		<h2><?php esc_html_e( 'Reference-manager exports', 'author-box-citation' ); ?></h2>
 		<p><?php esc_html_e( 'Let readers download the article as a portable reference they can import into citation and reference-management software.', 'author-box-citation' ); ?></p>
 		<table class="form-table" role="presentation">
@@ -143,11 +142,25 @@ class CITEKIT_ABC_Exports {
 				}
 			}
 			if ( ! empty( $names ) ) {
-				$args['citekit_abc_authors'] = implode( '|', $names );
+				$authors                     = implode( '|', $names );
+				$args['citekit_abc_authors'] = $authors;
+				$args['citekit_abc_sig']     = self::sign( $args['citekit_abc_post'], $authors );
 			}
 		}
 
-		return add_query_arg( $args, home_url( '/' ) );
+		return add_query_arg( rawurlencode_deep( $args ), home_url( '/' ) );
+	}
+
+	/**
+	 * Sign a manual author list so the public export endpoint only honours
+	 * author names the site itself rendered into an export link.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $authors Pipe-separated author names.
+	 * @return string
+	 */
+	private static function sign( $post_id, $authors ) {
+		return wp_hash( 'citekit_abc_export|' . absint( $post_id ) . '|' . $authors );
 	}
 
 	/**
@@ -161,12 +174,28 @@ class CITEKIT_ABC_Exports {
 		$format  = sanitize_key( wp_unslash( $_GET['citekit_abc_export'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post_id = absint( $_GET['citekit_abc_post'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		if ( ! in_array( $format, self::enabled_formats(), true ) || ! $post_id || 'publish' !== get_post_status( $post_id ) ) {
+		if (
+			! in_array( $format, self::enabled_formats(), true )
+			|| ! $post_id
+			|| ! is_post_publicly_viewable( $post_id )
+			|| post_password_required( $post_id )
+		) {
 			status_header( 404 );
+			nocache_headers();
 			exit;
 		}
 
-		$manual_authors = isset( $_GET['citekit_abc_authors'] ) ? sanitize_textarea_field( wp_unslash( $_GET['citekit_abc_authors'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		// Manual authors are only honoured with a valid signature; otherwise the
+		// export falls back to the post's own resolved authors.
+		$manual_authors = '';
+		if ( isset( $_GET['citekit_abc_authors'], $_GET['citekit_abc_sig'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$raw_authors = (string) wp_unslash( $_GET['citekit_abc_authors'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified against the signature before use, then sanitized.
+			$signature   = sanitize_text_field( wp_unslash( $_GET['citekit_abc_sig'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( hash_equals( self::sign( $post_id, $raw_authors ), $signature ) ) {
+				$manual_authors = sanitize_textarea_field( $raw_authors );
+			}
+		}
+
 		$data = CITEKIT_ABC_Citation::build( $manual_authors, $post_id );
 		$slug = sanitize_title( get_the_title( $post_id ) );
 		$slug = $slug ? $slug : 'citation';
@@ -189,10 +218,14 @@ class CITEKIT_ABC_Exports {
 				break;
 		}
 
-		nocache_headers();
+		// Public, non-personalised data: let browsers and page caches reuse it.
+		header_remove( 'Expires' );
+		header_remove( 'Pragma' );
+		header( 'Cache-Control: public, max-age=3600' );
 		header( 'Content-Type: ' . $content_type );
 		header( 'Content-Disposition: attachment; filename="' . $slug . '.' . $extension . '"' );
 		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Robots-Tag: noindex, nofollow' );
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
 	}
@@ -201,8 +234,10 @@ class CITEKIT_ABC_Exports {
 		$key = preg_replace( '/[^A-Za-z0-9_-]/', '', $slug . ( isset( $data['year'] ) ? $data['year'] : '' ) );
 		$key = $key ? $key : 'citekit';
 
+		$corporate = isset( $data['author_type'] ) && 'organization' === $data['author_type'];
+		$authors   = self::bibtex_authors( isset( $data['authors'] ) ? $data['authors'] : array(), $corporate );
+
 		$fields = array(
-			'author'       => self::bibtex_authors( isset( $data['authors'] ) ? $data['authors'] : array() ),
 			'title'        => isset( $data['title'] ) ? $data['title'] : '',
 			'year'         => isset( $data['year'] ) ? $data['year'] : '',
 			'howpublished' => isset( $data['site'] ) ? $data['site'] : '',
@@ -214,6 +249,10 @@ class CITEKIT_ABC_Exports {
 		);
 
 		$lines = array( '@misc{' . $key . ',' );
+		if ( '' !== $authors ) {
+			// Already escaped per name, so organization braces survive.
+			$lines[] = '  author = {' . $authors . '},';
+		}
 		foreach ( $fields as $name => $value ) {
 			$value = trim( (string) $value );
 			if ( '' === $value ) {
@@ -298,17 +337,29 @@ class CITEKIT_ABC_Exports {
 		return $out;
 	}
 
-	private static function bibtex_authors( array $authors ) {
+	/**
+	 * BibTeX author list. Organization names are wrapped in an extra brace
+	 * group so reference managers don't parse "Example Journal" as a person
+	 * named Journal, E.
+	 *
+	 * @param array $authors   Resolved authors.
+	 * @param bool  $corporate Whether the authors are organizations.
+	 * @return string Escaped author field value.
+	 */
+	private static function bibtex_authors( array $authors, $corporate = false ) {
 		$names = array();
 		foreach ( $authors as $author ) {
-			if ( ! empty( $author['family_name'] ) ) {
+			$is_org = $corporate || ( isset( $author['source'] ) && 'site' === $author['source'] );
+			if ( ! $is_org && ! empty( $author['family_name'] ) ) {
 				$name = trim( (string) $author['family_name'] . ', ' . ( isset( $author['given_name'] ) ? (string) $author['given_name'] : '' ), ', ' );
 			} else {
 				$name = isset( $author['display_name'] ) ? trim( (string) $author['display_name'] ) : '';
 			}
-			if ( $name ) {
-				$names[] = $name;
+			if ( '' === $name ) {
+				continue;
 			}
+			$name    = self::bibtex_escape( $name );
+			$names[] = $is_org ? '{' . $name . '}' : $name;
 		}
 		return implode( ' and ', $names );
 	}
