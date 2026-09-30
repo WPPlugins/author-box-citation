@@ -1,23 +1,12 @@
 <?php
-/**
- * Shared admin settings and Premium feature orchestration.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Admin {
-
 	const PAGE_SLUG    = 'cite-this-article-settings';
 	const UPGRADE_SLUG = 'cite-this-article-upgrade';
 	const OPTION_KEY   = 'citekit_abc_settings';
 
-	/**
-	 * Admin page hook suffixes, captured at registration so assets are only
-	 * enqueued on this plugin's own screens.
-	 *
-	 * @var string[]
-	 */
 	private static $page_hooks = array();
 
 	public static function init() {
@@ -27,10 +16,6 @@ class CITEKIT_ABC_Admin {
 		add_filter( 'plugin_action_links_' . plugin_basename( CITEKIT_ABC_PLUGIN_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
-	/**
-	 * Shared settings plus defaults contributed by whichever feature modules
-	 * are loaded. This is what makes feature-level Freemius gating safe.
-	 */
 	public static function defaults() {
 		$defaults = array(
 			'author_source'        => 'automatic',
@@ -52,12 +37,6 @@ class CITEKIT_ABC_Admin {
 		return $defaults;
 	}
 
-	/**
-	 * Feature modules (free + premium) that contribute their own defaults,
-	 * sanitization, and settings UI, in settings-page order. Only loaded
-	 * classes are returned, so the free build naturally exposes just the free
-	 * modules and the premium build adds placement and profiles.
-	 */
 	private static function feature_classes() {
 		$classes = array(
 			'CITEKIT_ABC_Exports',
@@ -72,7 +51,6 @@ class CITEKIT_ABC_Admin {
 	}
 
 	public static function register_menu() {
-		// Top-level menu so the Upgrade page can be a child of it (WordPress submenus can't nest).
 		self::$page_hooks['settings'] = add_menu_page(
 			__( 'Cite This Article – Author Box & Citation', 'author-box-citation' ),
 			__( 'Cite This Article', 'author-box-citation' ),
@@ -83,7 +61,6 @@ class CITEKIT_ABC_Admin {
 			58
 		);
 
-		// Rename the auto-created first child from the menu title to "Settings".
 		add_submenu_page(
 			self::PAGE_SLUG,
 			__( 'Cite This Article Settings', 'author-box-citation' ),
@@ -93,7 +70,6 @@ class CITEKIT_ABC_Admin {
 			array( __CLASS__, 'render_page' )
 		);
 
-		// Upgrade — a child of Cite This Article, shown only to non-paying installs.
 		if ( function_exists( 'abc_fs' ) && abc_fs()->is_not_paying() ) {
 			self::$page_hooks['upgrade'] = add_submenu_page(
 				self::PAGE_SLUG,
@@ -106,12 +82,6 @@ class CITEKIT_ABC_Admin {
 		}
 	}
 
-	/**
-	 * Enqueue the admin stylesheet (with locally bundled fonts) on the plugin's
-	 * own screens, and the Freemius checkout only on the Upgrade screen.
-	 *
-	 * @param string $hook_suffix Current admin page hook.
-	 */
 	public static function enqueue_assets( $hook_suffix ) {
 		if ( ! in_array( $hook_suffix, array_filter( self::$page_hooks ), true ) ) {
 			return;
@@ -121,17 +91,16 @@ class CITEKIT_ABC_Admin {
 			'citekit-abc-admin',
 			CITEKIT_ABC_PLUGIN_URL . 'assets/admin.css',
 			array(),
-			CITEKIT_ABC_VERSION
+			CITEKIT_ABC_Assets::version( 'assets/admin.css' )
 		);
 
 		if ( isset( self::$page_hooks['upgrade'] ) && self::$page_hooks['upgrade'] === $hook_suffix ) {
-			// Remote script permitted: Freemius is the payment service for this plugin.
 			wp_enqueue_script( 'freemius-checkout', 'https://checkout.freemius.com/js/v1/', array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 			wp_enqueue_script(
 				'citekit-abc-admin-upgrade',
 				CITEKIT_ABC_PLUGIN_URL . 'assets/admin-upgrade.js',
 				array( 'freemius-checkout' ),
-				CITEKIT_ABC_VERSION,
+				CITEKIT_ABC_Assets::version( 'assets/admin-upgrade.js' ),
 				true
 			);
 		}
@@ -161,9 +130,7 @@ class CITEKIT_ABC_Admin {
 		if ( ! in_array( $citekit_link, array( 'logo', 'custom', 'heading', 'reformat', 'none' ), true ) ) {
 			$citekit_link = 'logo';
 		}
-		// Replacing the mark with the site's own logo is premium. Removing it
-		// ("No mark") is available to everyone: the mark is on by default, and
-		// every site owner can turn it off.
+
 		if ( 'custom' === $citekit_link && ! CITEKIT_ABC_Renderer::branding_unlocked() ) {
 			$citekit_link = 'logo';
 		}
@@ -331,63 +298,178 @@ class CITEKIT_ABC_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+
+		$affiliate_url = 'https://citekit.com/affiliate-program/';
+		if ( function_exists( 'abc_fs' )
+			&& abc_fs()->has_affiliate_program()
+			&& ! abc_fs()->is_activation_mode() ) {
+			$affiliate_url = admin_url( 'admin.php?page=author-box-citation-affiliation' );
+		}
 		?>
 		<div id="ck-abc-up">
-			<header class="masthead">
-				<div class="mast-id">
-					<span class="mast-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="36" height="36" role="img" aria-label="Cite This Article – Author Box & Citation"><path fill="currentColor" d="M31 34 L24 39 L22 45 L22 351 L25 358 L34 362 L124 361 L128 358 L130 352 L127 344 L119 341 L82 341 L79 340 L74 334 L74 62 L77 57 L84 54 L124 53 L129 48 L129 40 L122 34 Z"/><g transform="translate(54.1 25) scale(.76)"><path fill="currentColor" d="M253 105 L246 107 L239 113 L233 113 L220 107 L204 104 L174 107 L163 111 L146 121 L136 130 L126 143 L118 159 L112 181 L111 202 L114 224 L119 239 L128 255 L142 270 L162 282 L184 288 L217 288 L235 283 L253 273 L268 256 L273 243 L273 233 L266 230 L261 234 L254 246 L246 254 L236 260 L221 264 L210 264 L190 258 L175 245 L169 236 L163 221 L159 197 L160 170 L167 146 L173 136 L181 128 L195 121 L210 120 L229 126 L245 141 L258 164 L264 166 L269 164 L272 160 L272 156 L258 110 Z"/></g><g transform="translate(0 -10)"><path fill="currentColor" d="M134 338 C137 308 160 285 190 279 C193 278 197 277 200 277 C203 277 207 278 210 279 C240 285 263 308 266 338 C267 344 263 348 257 348 H143 C137 348 133 344 134 338 Z"/></g><path fill="currentColor" d="M271 37 L267 39 L264 44 L265 52 L269 56 L310 57 L316 59 L321 66 L321 343 L315 350 L312 351 L270 352 L265 356 L264 364 L265 367 L272 372 L364 372 L371 368 L374 361 L373 44 L369 39 L357 36 Z"/></svg></span>
-					<div class="mast-name">Cite This Article – Author Box & Citation</div>
-				</div>
-				<span class="mast-plan mono">FREE PLAN</span>
-			</header>
 
-			<section class="band">
-				<h1>The same author box, tuned for <span class="ox">every kind of content</span>.</h1>
-				<p class="desc">The free plugin covers the essentials &mdash; author boxes, citations, reference-manager exports, and citation metadata on your posts. Premium is for publications that run custom post types and need full control over where author boxes appear and how they look on each one.</p>
-			</section>
+		  <header class="masthead">
+		    <div class="mast-id">
+		      <?php  ?>
+		      <span class="mast-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="32" height="32" role="img" aria-label="CiteKit"><path fill="currentColor" d="M34 34 H122 C127 34 130 37 130 42 V46 C130 51 127 54 122 54 H84 C78 54 74 58 74 64 V332 C74 338 78 342 84 342 H122 C127 342 130 345 130 350 V354 C130 359 127 362 122 362 H34 C29 362 26 359 26 354 V42 C26 37 29 34 34 34 Z"/><path fill="currentColor" d="M253 105 L246 107 L239 113 L233 113 L220 107 L204 104 L174 107 L163 111 L146 121 L136 130 L126 143 L118 159 L112 181 L111 202 L114 224 L119 239 L128 255 L142 270 L162 282 L184 288 L217 288 L235 283 L253 273 L268 256 L273 243 L273 233 L266 230 L261 234 L254 246 L246 254 L236 260 L221 264 L210 264 L190 258 L175 245 L169 236 L163 221 L159 197 L160 170 L167 146 L173 136 L181 128 L195 121 L210 120 L229 126 L245 141 L258 164 L264 166 L269 164 L272 160 L272 156 L258 110 Z"/><path fill="currentColor" d="M366 34 H278 C273 34 270 37 270 42 V46 C270 51 273 54 278 54 H316 C322 54 326 58 326 64 V332 C326 338 322 342 316 342 H278 C273 342 270 345 270 350 V354 C270 359 273 362 278 362 H366 C371 362 374 359 374 354 V42 C374 37 371 34 366 34 Z"/></svg>
+		      </span>
+		      <span class="mast-name">Cite This Article<small>Author Box &amp; Citation</small></span>
+		    </div>
+		    <span class="mast-plan"><?php echo esc_html( abc_fs()->is_paying() ? 'Premium' : 'Free plan' ); ?></span>
+		  </header>
 
-			<div class="body">
-				<div class="main-cell">
-					<div class="specimen">
-						<div class="ab">
-							<div class="ab-h"><div class="ab-av">RH</div><div><div class="ab-k">About the author</div><div class="ab-n">Dr. Rowan Hale</div><div class="ab-b">Research editor covering open science and scholarly publishing.</div></div></div>
-							<div class="ab-cite">
-								<div class="ab-ct"><span>Cite this article</span><span>&minus;</span></div>
-								<div class="ab-q">Hale, R. (2025). <span class="dim">Reading the citation graph.</span> The Review, 12(3), 44&ndash;52. https://doi.org/10.1000/rev.2025.0344</div>
-								<div class="ab-ex"><span>BibTeX</span><span>RIS</span><span>CSL-JSON</span><span class="cp">Copy</span></div>
-							</div>
-						</div>
-					</div>
-					<ul class="features">
-						<li><span class="mk"></span><div><h3>Custom post type support</h3><p>Show Cite This Article on reviews, research articles, reports, or any registered custom post type &mdash; not just standard posts.</p></div></li>
-						<li><span class="mk"></span><div><h3>Per-content-type profiles</h3><p>Give each content type its own author-box layout, image settings, and presentation defaults.</p></div></li>
-						<li><span class="mk"></span><div><h3>Advanced placement &amp; targeting</h3><p>Place author boxes by content position, CSS selector, or theme hook, with post, author, category, and taxonomy rules.</p></div></li>
-						<li><span class="mk"></span><div><h3>Display &amp; exclusion rules</h3><p>Show or hide the box on specific posts, authors, or taxonomies, with duplicate protection.</p></div></li>
-					</ul>
-				</div>
+		  <section class="hero">
+		    <h1>The same author box, tuned for <em>every kind of content</em>.</h1>
+		    <p>Free covers author boxes, citations, reference-manager exports and citation metadata on posts and pages.
+		       Premium is for publications running custom post types that need control over where the box appears and how it looks on each one.</p>
+		  </section>
 
-				<div class="price-side">
-					<div class="pricing">
-						<div class="pricing-h"><h2>Choose your license</h2><p>Billed yearly &middot; updates &amp; support included</p></div>
-						<div class="tiers" id="ck-up-tiers">
-							<button type="button" class="tier" role="radio" aria-checked="true" data-licenses="1" data-price="49"><span class="radio"></span><span class="tb"><span class="tn">Single site</span><span class="ts">One production install</span></span><span class="tp">$49</span></button>
-							<button type="button" class="tier" role="radio" aria-checked="false" data-licenses="5" data-price="99"><span class="radio"></span><span class="tb"><span class="tn">5 sites <span class="pop">POPULAR</span></span><span class="ts">Freelancers &amp; studios</span></span><span class="tp">$99</span></button>
-							<button type="button" class="tier" role="radio" aria-checked="false" data-licenses="20" data-price="279"><span class="radio"></span><span class="tb"><span class="tn">20 sites</span><span class="ts">Agencies &amp; publishers</span></span><span class="tp">$279</span></button>
-							<button type="button" class="tier" role="radio" aria-checked="false" data-licenses="100" data-price="529"><span class="radio"></span><span class="tb"><span class="tn">100 sites</span><span class="ts">Networks &amp; large agencies</span></span><span class="tp">$529</span></button>
-						</div>
-						<div class="checkout">
-							<div class="total"><span class="lab">Total</span><span class="amt"><span id="ck-up-amt">$49</span><small>/ year</small></span></div>
-							<button class="buy" id="ck-up-buy" type="button" data-product-id="37029" data-plan-id="61439" data-public-key="pk_6b491611549deca86e1410e0b9778" data-name="<?php echo esc_attr( 'Cite This Article – Author Box & Citation' ); ?>">Get Premium <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-							<p class="fine">14-day money-back guarantee &middot; secure checkout via Freemius</p>
-						</div>
-					</div>
-				</div>
-			</div>
+		  <div class="band">
+		    <div class="band-main">
 
-			<footer class="site-footer">
-				<nav class="foot-links"><a href="https://citekit.com/docs/">Docs</a><a href="https://citekit.com/changelog/">Changelog</a><a href="https://citekit.com/support/">Support</a></nav>
-				<div class="foot-meta mono">citekit.com &middot; Cite This Article</div>
-			</footer>
+		      <div class="demo">
+		        <div class="demo-head">
+		          <span class="avatar" aria-hidden="true">RH</span>
+		          <div>
+		            <div class="eyebrow">About the author</div>
+		            <h3 class="demo-name">Dr. Rowan Hale</h3>
+		            <p class="demo-bio">Research editor covering open science and scholarly publishing.</p>
+		          </div>
+		        </div>
+		        <div class="demo-cite">
+		          <div class="demo-cite-label"><span>Cite this article</span><span aria-hidden="true">&minus;</span></div>
+		          <div class="demo-cite-body">
+		            Hale, R. (2025). Reading the citation graph. <span class="j">The Review, 12</span>(3), 44&ndash;52. https://doi.org/10.1000/rev.2025.0344
+		          </div>
+		          <div class="fmt">
+		            <span>BibTeX</span><span>RIS</span><span>CSL-JSON</span>
+		            <span class="copy">Copy</span>
+		          </div>
+		        </div>
+		      </div>
+
+		      <div class="included">
+		        <h3>Already included, free</h3>
+		        <div class="inc-grid">
+		          <div class="inc">
+		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+		            <div><b>Author box</b> on posts and pages, with avatar and bio.</div>
+		          </div>
+		          <div class="inc">
+		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+		            <div><b>Copy-ready citation</b> readers can grab in one click.</div>
+		          </div>
+		          <div class="inc">
+		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+		            <div><b>BibTeX, RIS and CSL-JSON</b> for reference managers.</div>
+		          </div>
+		          <div class="inc">
+		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+		            <div><b>Posts and pages</b> both covered, and you choose which.</div>
+		          </div>
+		          <div class="inc inc--wide">
+		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
+		            <div>
+		              <b>Metadata in the page head</b>, so Zotero, Mendeley and search engines
+		              pick up the title, authors and date without anyone retyping them.
+		              <div class="inc-tags"><span>Highwire</span><span>Dublin Core</span><span>schema.org JSON-LD</span></div>
+		            </div>
+		          </div>
+		        </div>
+		      </div>
+
+		    </div>
+
+		    <div class="band-side">
+		      <h2>Choose your licence</h2>
+		      <p class="side-sub">Billed yearly &middot; updates and support included</p>
+
+		      <div class="tiers">
+		        <div class="tier is-on">
+		          <span class="radio"></span>
+		          <div><div class="tier-name">Single site</div><div class="tier-note">One production install</div></div>
+		          <div class="tier-price">$49</div>
+		        </div>
+		        <div class="tier">
+		          <span class="radio"></span>
+		          <div><div class="tier-name">5 sites <span class="pop">Popular</span></div><div class="tier-note">Freelancers &amp; studios</div></div>
+		          <div class="tier-price">$99</div>
+		        </div>
+		        <div class="tier">
+		          <span class="radio"></span>
+		          <div><div class="tier-name">20 sites</div><div class="tier-note">Agencies &amp; publishers</div></div>
+		          <div class="tier-price">$279</div>
+		        </div>
+		        <div class="tier">
+		          <span class="radio"></span>
+		          <div><div class="tier-name">100 sites</div><div class="tier-note">Networks &amp; large agencies</div></div>
+		          <div class="tier-price">$529</div>
+		        </div>
+		      </div>
+
+		      <div class="total"><span>Total</span><b>$49<i>&nbsp;/ year</i></b></div>
+
+		      <button class="buy" id="ck-up-buy" type="button" data-product-id="37029" data-plan-id="61439" data-public-key="pk_6b491611549deca86e1410e0b9778">Get Premium
+		        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+		      </button>
+		      <p class="fine">14-day money-back guarantee &middot; secure checkout via Freemius</p>
+		    </div>
+		  </div>
+
+		  <section class="pro">
+		    <h2>What Premium adds</h2>
+		    <p>Everything above keeps working. Premium is about the content types the free plugin does not reach, and about controlling the box per type.</p>
+
+		    <div class="feats">
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M2.5 7.5h15M7 3.5v13"/></svg>Custom post types</h3>
+		        <p>Show the author box on reviews, research articles, reports, or any registered post type — not just posts and pages.</p>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="3"/><path d="M2.5 16c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2M14 6.5h4M14 10h4M14 13.5h3"/></svg>Per-type profiles</h3>
+		        <p>Each content type gets its own layout, avatar shape and size, and image handling.</p>
+		        <div class="feat-tags"><span>horizontal</span><span>single</span><span>combined</span><span>round</span><span>sm / md / lg</span></div>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h14M3 9h9M3 13.5h14"/><circle cx="15" cy="9" r="2.2"/></svg>Placement control</h3>
+		        <p>Five modes: before or after the content, before or after any CSS selector, or on a named theme hook with its own priority.</p>
+		        <div class="feat-tags"><span>after_content</span><span>before_selector</span><span>hook</span></div>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 5.5h14.4l-5.6 6.2v4.6l-3.2-1.7v-2.9z"/></svg>Targeting rules</h3>
+		        <p>Include or exclude specific posts, authors and taxonomy terms, so the box appears only where it belongs.</p>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="9" height="9" rx="1.6"/><path d="M8 6V4.6A1.6 1.6 0 019.6 3H16a1 1 0 011 1v6.4A1.6 1.6 0 0115.4 12H14"/></svg>Duplicate protection</h3>
+		        <p>When a theme or another plugin already prints a box, Cite This Article stands down instead of stacking a second one.</p>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.6l6.4 3v4.6c0 3.6-2.6 6.4-6.4 7.2-3.8-.8-6.4-3.6-6.4-7.2V5.6z"/><path d="M7.4 10l1.9 1.9 3.5-3.7"/></svg>Priority support</h3>
+		        <p>Licence holders go to the front of the queue, and get help with theme-specific placement.</p>
+		      </div>
+		    </div>
+		  </section>
+
+		  <section class="affil">
+		    <h3>Already recommend Cite This Article?</h3>
+		    <p>Join the affiliate programme and earn 25% on referred licences. <a href="<?php echo esc_url( $affiliate_url ); ?>">Apply from here &rarr;</a></p>
+		  </section>
+
+		  <footer class="site-footer">
+		    <nav class="foot-links">
+		      <a href="https://citekit.com/docs/">Docs</a>
+		      <a href="https://citekit.com/changelog/">Changelog</a>
+		      <a href="https://citekit.com/support/">Support</a>
+		      <a href="https://citekit.com/affiliate-program/">Affiliate program</a>
+		    </nav>
+		    <div class="foot-meta">citekit.com &middot; Cite This Article</div>
+		  </footer>
+
 		</div>
 		<?php
 	}

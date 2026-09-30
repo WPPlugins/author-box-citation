@@ -1,7 +1,4 @@
-/*!
- * Cite This Article — citation block editor script.
- * Vanilla wp.* globals; no build step required, matching the author box block.
- */
+
 ( function ( wp ) {
 	'use strict';
 
@@ -31,10 +28,6 @@
 		{ key: 'harvard', label: __( 'Harvard', 'author-box-citation' ) }
 	];
 
-	/**
-	 * Toggle a style, preserving the order the editor picked them in — the
-	 * first entry is the style that renders, matching style="chicago|apa|mla".
-	 */
 	function toggleStyle( current, key ) {
 		var next = ( current || [] ).slice();
 		var at = next.indexOf( key );

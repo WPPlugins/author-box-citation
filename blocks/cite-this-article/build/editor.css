@@ -1,4 +1,4 @@
-/* Editor-only affordances for the citation block. */
+
 .ck-abc-cite-editor-wrap { position: relative; }
 .ck-abc-cite-editor-wrap .ck-abc__cite-toggle,
 .ck-abc-cite-editor-wrap .ck-abc__style-btn { pointer-events: none; }

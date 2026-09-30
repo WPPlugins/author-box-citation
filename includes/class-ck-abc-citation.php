@@ -1,20 +1,8 @@
 <?php
-/**
- * Citation builder.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Citation {
-
-	/**
-	 * Build citation data for the current or supplied post.
-	 *
-	 * @param array|string $manual_authors Optional manual citation author names.
-	 * @param int          $post_id        Optional post ID.
-	 * @return array<string,mixed>
-	 */
 	public static function build( $manual_authors = array(), $post_id = 0 ) {
 		$post_id = absint( $post_id );
 		if ( ! $post_id ) {
@@ -22,6 +10,10 @@ class CITEKIT_ABC_Citation {
 		}
 
 		$is_post = $post_id && is_post_publicly_viewable( $post_id );
+
+		$details = class_exists( 'CITEKIT_ABC_Citation_Details' )
+			? CITEKIT_ABC_Citation_Details::values( $is_post ? $post_id : 0 )
+			: array();
 
 		if ( $is_post ) {
 			$title = wp_strip_all_tags( get_the_title( $post_id ) );
@@ -35,7 +27,16 @@ class CITEKIT_ABC_Citation {
 			$year  = gmdate( 'Y' );
 		}
 
-		$authors = CITEKIT_ABC_Authors::resolve( $is_post ? $post_id : 0, $manual_authors );
+		$manual = ( empty( $manual_authors ) && ! empty( $details['author'] ) )
+			? (string) $details['author']
+			: $manual_authors;
+
+		$resolve_id = $is_post ? $post_id : 0;
+		if ( empty( $manual ) && isset( $details['author_source'] ) && 'site' === $details['author_source'] ) {
+			$resolve_id = 0;
+		}
+
+		$authors = CITEKIT_ABC_Authors::resolve( $resolve_id, $manual );
 		$author  = CITEKIT_ABC_Authors::display_list( $authors );
 
 		$data = array(
@@ -52,34 +53,17 @@ class CITEKIT_ABC_Citation {
 			'publisher' => '',
 		);
 
-		// With no resolvable author the citation falls back to the site name,
-		// which is an organization: never invert it or shorten it to initials.
 		if ( 1 === count( $authors ) && isset( $authors[0]['source'] ) && 'site' === $authors[0]['source'] ) {
 			$data['author_type'] = 'organization';
 		}
 
+		$data = self::apply_overrides( $data, $details );
 
-		/**
-		 * Filter normalized citation data before it is rendered or exported.
-		 *
-		 * @param array $data    Citation data.
-		 * @param int   $post_id Post ID.
-		 */
 		$data = apply_filters( 'citekit_abc_citation_data', $data, $post_id );
 
 		return $data;
 	}
 
-	/**
-	 * Validate a post ID supplied by a shortcode or template tag.
-	 *
-	 * Only posts the public can view, or that the current user may read, can
-	 * be cited — so a post_id attribute can't surface private, draft, or
-	 * non-public post types.
-	 *
-	 * @param mixed $raw Raw post ID.
-	 * @return int Post ID, or 0 when absent or not viewable.
-	 */
 	public static function citable_post_id( $raw ) {
 		if ( ! is_numeric( $raw ) ) {
 			return 0;
@@ -91,18 +75,6 @@ class CITEKIT_ABC_Citation {
 		return ( is_post_publicly_viewable( $id ) || current_user_can( 'read_post', $id ) ) ? $id : 0;
 	}
 
-	/**
-	 * Apply explicit field overrides to built citation data.
-	 *
-	 * Lets a shortcode cite something the current post's own metadata does not
-	 * describe — a syndicated piece, a PDF, an organizational report. Only
-	 * non-empty overrides are applied, so partial overrides keep the resolved
-	 * values for everything else.
-	 *
-	 * @param array $data      Citation data from build().
-	 * @param array $overrides title, url, published, site, author_type.
-	 * @return array
-	 */
 	public static function apply_overrides( array $data, array $overrides ) {
 		$title = isset( $overrides['title'] ) ? wp_strip_all_tags( (string) $overrides['title'] ) : '';
 		if ( '' !== trim( $title ) ) {
@@ -120,8 +92,19 @@ class CITEKIT_ABC_Citation {
 		}
 
 		$published = isset( $overrides['published'] ) ? trim( (string) $overrides['published'] ) : '';
+
+		$no_date = ! empty( $overrides['no_date'] )
+			|| in_array( strtolower( $published ), array( 'n.d.', 'nd', 'none', 'no date', 'undated' ), true );
+		if ( $no_date ) {
+			$data['year']    = 'n.d.';
+			$data['date']    = '';
+			$data['no_date'] = true;
+			$published       = '';
+		}
+
 		if ( '' !== $published ) {
-			// Check a bare year first: strtotime( '2019' ) reads as the time 20:19.
+			$data['no_date'] = false;
+
 			if ( preg_match( '/^\d{4}$/', $published ) ) {
 				$data['year'] = $published;
 				$data['date'] = '';

@@ -1,20 +1,8 @@
 <?php
-/**
- * Citation-only shortcode.
- *
- * Renders the "Cite this article" citation on its own, with no author
- * presentation, for sites that already have their own author block.
- *
- * Tags:
- *   [cite_this_article]        Primary tag.
- *   [citekit_citation]         Namespaced alias, always registered.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Citation_Shortcode {
-
 	const TAG       = 'citekit_citation';
 	const ALIAS_TAG = 'cite_this_article';
 
@@ -52,7 +40,6 @@ class CITEKIT_ABC_Citation_Shortcode {
 
 		$post_id = CITEKIT_ABC_Citation::citable_post_id( $atts['post_id'] );
 
-		// `author` is an alias of `authors`; either accepts a pipe-separated list.
 		$authors = '' !== trim( (string) $atts['authors'] ) ? (string) $atts['authors'] : (string) $atts['author'];
 		$site    = '' !== trim( (string) $atts['site'] ) ? (string) $atts['site'] : (string) $atts['site_name'];
 
@@ -79,16 +66,6 @@ class CITEKIT_ABC_Citation_Shortcode {
 }
 
 if ( ! function_exists( 'citekit_abc_citation' ) ) {
-	/**
-	 * Template tag: return the citation markup for use in a theme template.
-	 *
-	 * Example:
-	 *   <?php echo citekit_abc_citation(); ?>
-	 *   <?php echo citekit_abc_citation( array( 'display' => 'text' ) ); ?>
-	 *
-	 * @param array $args See CITEKIT_ABC_Renderer::render_citation().
-	 * @return string
-	 */
 	function citekit_abc_citation( $args = array() ) {
 		if ( ! class_exists( 'CITEKIT_ABC_Renderer' ) ) {
 			return '';
@@ -99,20 +76,6 @@ if ( ! function_exists( 'citekit_abc_citation' ) ) {
 }
 
 if ( ! function_exists( 'citekit_abc_author_archive_header' ) ) {
-	/**
-	 * Template tag: the author profile header for the author archive being
-	 * viewed, with no citation. Returns '' outside author archives, and
-	 * after a profile header has already been output on the page.
-	 *
-	 * For themes that place the header themselves in author.php. Declare
-	 * add_theme_support( 'citekit-author-archive' ) so the automatic
-	 * placement stands down, then:
-	 *
-	 *     echo citekit_abc_author_archive_header();
-	 *
-	 * @param array $args See CITEKIT_ABC_Renderer::render_archive_header().
-	 * @return string
-	 */
 	function citekit_abc_author_archive_header( $args = array() ) {
 		if ( ! class_exists( 'CITEKIT_ABC_Author_Archive' ) || ! is_author() ) {
 			return '';

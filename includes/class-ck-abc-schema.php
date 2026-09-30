@@ -1,45 +1,20 @@
 <?php
-/**
- * Opt-in author schema (schema.org structured data).
- *
- * Describes an article's authors as Person or Organization entities, using
- * the same resolved authors as the author box and citation metadata, so the
- * structured data always matches the authors readers see.
- *
- * One checkbox, off by default. When it's on, an Article + authors JSON-LD
- * block is added to posts of the content types chosen under page metadata
- * (the same list the citation meta tags use). When it's off, nothing is
- * added. No other plugin is checked for or changed.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Schema {
-
 	public static function init() {
 		add_action( 'wp', array( __CLASS__, 'maybe_hook_output' ) );
 	}
 
-	/* ------------------------------------------------------------------
-	 * Settings
-	 * ------------------------------------------------------------------ */
-
 	public static function defaults() {
-		return array( 'schema_enabled' => 0 );
+		return array( 'schema_enabled' => 1 );
 	}
 
 	public static function sanitize( array $input, array $available_post_types ) {
 		return array( 'schema_enabled' => empty( $input['schema_enabled'] ) ? 0 : 1 );
 	}
 
-	/**
-	 * The "Author schema" row. Rendered inside the page metadata section by
-	 * CITEKIT_ABC_Citation_Metadata::render_settings(), next to the content
-	 * types it shares, so this class has no section of its own.
-	 *
-	 * @param array $options Saved options.
-	 */
 	public static function render_settings_row( array $options ) {
 		if ( ! self::available() ) {
 			return;
@@ -55,11 +30,6 @@ class CITEKIT_ABC_Schema {
 		<?php
 	}
 
-	/**
-	 * Single gate point for the feature, in case it moves to premium.
-	 *
-	 * @return bool
-	 */
 	public static function available() {
 		return (bool) apply_filters( 'citekit_abc_schema_available', true );
 	}
@@ -72,27 +42,15 @@ class CITEKIT_ABC_Schema {
 		return self::available() && ! empty( self::options()['schema_enabled'] );
 	}
 
-	/** Same content types as the citation meta tags, limited to what this build allows. */
 	private static function post_types() {
-		$saved = (array) ( self::options()['citation_metadata_post_types'] ?? array( 'post' ) );
+		$saved = (array) ( self::options()['citation_metadata_post_types'] ?? array( 'post', 'page' ) );
 		return CITEKIT_ABC_Citation_Metadata::allowed_post_types( array_map( 'sanitize_key', $saved ) );
 	}
 
-	/**
-	 * Whether a post gets author schema: the checkbox and its content type.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return bool
-	 */
 	public static function applies_to( $post_id ) {
 		return self::enabled() && $post_id && in_array( get_post_type( $post_id ), self::post_types(), true );
 	}
 
-	/* ------------------------------------------------------------------
-	 * Front-end output
-	 * ------------------------------------------------------------------ */
-
-	/** Runs on `wp`, once the queried post is known and before wp_head. */
 	public static function maybe_hook_output() {
 		if ( is_admin() || is_feed() || ! is_singular() ) {
 			return;
@@ -105,7 +63,6 @@ class CITEKIT_ABC_Schema {
 		add_action( 'wp_head', array( __CLASS__, 'output' ), 20 );
 	}
 
-	/** The Article + authors JSON-LD block. */
 	public static function output() {
 		$post_id = get_queried_object_id();
 		$authors = self::author_nodes( $post_id );
@@ -119,8 +76,6 @@ class CITEKIT_ABC_Schema {
 		$graph = array_merge( array( self::article_node( $post_id, $refs ) ), $authors );
 		$graph = (array) apply_filters( 'citekit_abc_schema_graph', $graph, $post_id );
 
-		// JSON_HEX_TAG turns < and > into \u003C / \u003E, so no value can
-		// close the script element early.
 		$json = wp_json_encode(
 			array( '@context' => 'https://schema.org', '@graph' => array_values( $graph ) ),
 			JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP
@@ -130,18 +85,10 @@ class CITEKIT_ABC_Schema {
 		}
 	}
 
-	/**
-	 * schema.org nodes for the post's authors, resolved exactly as the author
-	 * box and citation metadata resolve them.
-	 *
-	 * @param int $post_id Post.
-	 * @return array<int,array>
-	 */
 	public static function author_nodes( $post_id ) {
 		$manual  = CITEKIT_ABC_Citation_Metadata::manual_authors_for_post( $post_id );
 		$data    = CITEKIT_ABC_Citation::build( $manual, $post_id );
-		// A box can declare its authors an organization (author_type="organization");
-		// apply_overrides() normalizes the synonyms exactly as the citation does.
+
 		$data    = CITEKIT_ABC_Citation::apply_overrides( $data, array( 'author_type' => self::declared_author_type( $post_id ) ) );
 		$authors = isset( $data['authors'] ) ? (array) $data['authors'] : array();
 		$org     = isset( $data['author_type'] ) && 'organization' === $data['author_type'];
@@ -176,9 +123,7 @@ class CITEKIT_ABC_Schema {
 				if ( ! empty( $author['family_name'] ) ) {
 					$node['familyName'] = (string) $author['family_name'];
 				}
-				// Gravatar URLs are left out: without a network check there's no
-				// telling a real photo from Gravatar's placeholder silhouette.
-				// Uploaded/local avatars and image overrides are included.
+
 				$avatar = ! empty( $author['avatar'] ) ? (string) $author['avatar'] : '';
 				if ( '' !== $avatar && ! preg_match( '#^https?://([a-z0-9-]+\.)?gravatar\.com/#i', $avatar ) ) {
 					$node['image'] = array( '@type' => 'ImageObject', 'url' => esc_url_raw( $avatar ) );
@@ -198,26 +143,12 @@ class CITEKIT_ABC_Schema {
 				}
 			}
 
-			/**
-			 * Filter one author node, e.g. to add sameAs profiles or a jobTitle.
-			 *
-			 * @param array $node    schema.org Person or Organization.
-			 * @param array $author  Normalized author.
-			 * @param int   $post_id Post.
-			 */
 			$nodes[] = (array) apply_filters( 'citekit_abc_schema_author', $node, $author, $post_id );
 		}
 
 		return $nodes;
 	}
 
-	/**
-	 * The author type declared on the post's author box or citation box, if
-	 * any: the author_type shortcode attribute or the blocks' authorType.
-	 *
-	 * @param int $post_id Post.
-	 * @return string
-	 */
 	private static function declared_author_type( $post_id ) {
 		$content = (string) get_post_field( 'post_content', $post_id );
 		if ( '' === $content ) {
@@ -259,19 +190,27 @@ class CITEKIT_ABC_Schema {
 	}
 
 	private static function article_node( $post_id, array $author_refs ) {
-		$data = CITEKIT_ABC_Citation::build( CITEKIT_ABC_Citation_Metadata::manual_authors_for_post( $post_id ), $post_id );
-		$url  = get_permalink( $post_id );
-		$node = array(
+		$data      = CITEKIT_ABC_Citation::build( CITEKIT_ABC_Citation_Metadata::manual_authors_for_post( $post_id ), $post_id );
+		$url       = get_permalink( $post_id );
+		$publisher = trim( wp_strip_all_tags( (string) ( $data['site'] ?? '' ) ) );
+		$node      = array(
 			'@type'            => 'Article',
 			'@id'              => $url . '#article',
 			'headline'         => self::headline( isset( $data['title'] ) ? $data['title'] : get_the_title( $post_id ) ),
 			'url'              => $url,
 			'mainEntityOfPage' => $url,
-			'datePublished'    => get_post_time( 'c', true, $post_id ),
 			'dateModified'     => get_post_modified_time( 'c', true, $post_id ),
 			'author'           => 1 === count( $author_refs ) ? $author_refs[0] : $author_refs,
-			'publisher'        => array( '@type' => 'Organization', 'name' => wp_strip_all_tags( get_bloginfo( 'name' ) ), 'url' => home_url( '/' ) ),
+			'publisher'        => array(
+				'@type' => 'Organization',
+				'name'  => '' !== $publisher ? $publisher : wp_strip_all_tags( get_bloginfo( 'name' ) ),
+				'url'   => home_url( '/' ),
+			),
 		);
+
+		if ( empty( $data['no_date'] ) ) {
+			$node['datePublished'] = get_post_time( 'c', true, $post_id );
+		}
 		$logo = self::site_logo_url();
 		if ( '' !== $logo ) {
 			$node['publisher']['logo'] = array( '@type' => 'ImageObject', 'url' => $logo );

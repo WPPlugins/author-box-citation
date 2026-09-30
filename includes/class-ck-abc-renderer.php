@@ -1,13 +1,8 @@
 <?php
-/**
- * Shared HTML renderer for the Author Box.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Renderer {
-
 	const LAYOUTS        = array( 'horizontal', 'vertical' );
 	const AUTHOR_LAYOUTS = array( 'combined', 'individual' );
 	const IMAGE_MODES    = array( 'single', 'individual', 'none' );
@@ -22,23 +17,6 @@ class CITEKIT_ABC_Renderer {
 		'lg' => 112,
 	);
 
-	/**
-	 * Render the citation on its own, with no author presentation.
-	 *
-	 * Used by [cite_this_article] and citekit_abc_citation() for sites that
-	 * already have their own author block and only need the citation. The
-	 * citation itself is built from exactly the same resolved-author data as
-	 * the full author box; only the presentation layer is dropped.
-	 *
-	 * @param array $args {
-	 *     @type int          $post_id  Post to cite. Defaults to the current post.
-	 *     @type array|string $authors  Optional manual citation author names.
-	 *     @type string       $display  'panel' (collapsible box) or 'text' (bare string).
-	 *     @type string       $label    Optional toggle label override.
-	 *     @type string|null  $export   Export formats, 'none', or null to inherit.
-	 * }
-	 * @return string
-	 */
 	public static function render_citation( array $args = array() ) {
 		$defaults = array(
 			'post_id' => 0,
@@ -114,28 +92,6 @@ class CITEKIT_ABC_Renderer {
 		);
 	}
 
-	/**
-	 * Render an author archive header: the archive author's profile with no
-	 * citation, since an archive is a changing list of posts rather than an
-	 * article anyone would cite.
-	 *
-	 * Used by the "author profile in the archive header" setting, the Author
-	 * Archive Header block, and citekit_abc_author_archive_header().
-	 *
-	 * Markup is emitted without newlines, because classic themes often pass
-	 * the archive description through wpautop(), which would otherwise
-	 * scatter <p> and <br> tags through it.
-	 *
-	 * @param array $args {
-	 *     @type array|null $author    Normalized author. Defaults to the author the
-	 *                                 current archive belongs to.
-	 *     @type bool       $show_name Show the eyebrow and name. Off when the
-	 *                                 theme's own heading already shows the name.
-	 *     @type string     $eyebrow   Label above the name. Defaults to "Author".
-	 *     @type int        $level     Heading level for the name, 1–6.
-	 * }
-	 * @return string
-	 */
 	public static function render_archive_header( array $args = array() ) {
 		$args = wp_parse_args(
 			$args,
@@ -159,7 +115,7 @@ class CITEKIT_ABC_Renderer {
 		if ( '' === $eyebrow ) {
 			$eyebrow = __( 'Author', 'author-box-citation' );
 		}
-		/** Filters the label shown above the author's name on author archives. */
+
 		$eyebrow = (string) apply_filters( 'citekit_abc_archive_eyebrow', $eyebrow, $author );
 
 		$avatar     = self::author_avatar( $author, self::AVATAR_PX['lg'] );
@@ -172,13 +128,11 @@ class CITEKIT_ABC_Renderer {
 		$host    = $website ? (string) wp_parse_url( $website, PHP_URL_HOST ) : '';
 		$host    = preg_replace( '/^www\./i', '', $host );
 		$count   = CITEKIT_ABC_Authors::archive_post_count( $author );
-		// No count for authors without posts: the theme's own "nothing found"
-		// message already says so.
+
 		if ( null !== $count && $count < 1 ) {
 			$count = null;
 		}
 
-		// Nothing to add under a theme heading that already shows the name.
 		if ( ! $show_name && ! $has_avatar && '' === $bio && '' === $host && null === $count ) {
 			return '';
 		}
@@ -212,29 +166,12 @@ class CITEKIT_ABC_Renderer {
 		}
 		$html .= '</div></div></' . $tag . '>';
 
-		// Classic themes may run this through wpautop(), which turns newlines
-		// into <br> and wraps stray whitespace between block tags in <p>. So:
-		// no newlines, and no whitespace next to block-level tags. Whitespace
-		// between inline tags stays, since in a bio it separates words
-		// ("<a>The Star</a> <em>and</em> CBC").
 		$html = str_replace( array( "\r\n", "\r", "\n" ), ' ', $html );
 		$html = preg_replace( '#\s*(</?(?:p|div|header|h[1-6]|ul|ol|li|blockquote|pre|figure|table)\b[^>]*>)\s*#i', '$1', $html );
 
-		/** Filters the finished author archive header markup. */
 		return (string) apply_filters( 'citekit_abc_archive_header_html', $html, $author, $args );
 	}
 
-	/**
-	 * Render an author box.
-	 *
-	 * Author presentation and citation generation intentionally share the same
-	 * resolved author collection, while remaining independent renderers. This
-	 * prevents a visual single-author field from replacing a multi-author
-	 * citation byline.
-	 *
-	 * @param array $args Render arguments.
-	 * @return string
-	 */
 	public static function render( array $args ) {
 		$defaults = array(
 			'name'            => '',
@@ -281,7 +218,6 @@ class CITEKIT_ABC_Renderer {
 		$avatar_size   = in_array( $args['avatar_size'], self::AVATAR_SIZES, true ) ? $args['avatar_size'] : 'md';
 		$avatar_px     = self::AVATAR_PX[ $avatar_size ];
 
-		// Keep presentation combinations meaningful.
 		if ( 'combined' === $author_layout && 'individual' === $image_mode ) {
 			$image_mode = 'single';
 		} elseif ( 'individual' === $author_layout && 'single' === $image_mode ) {
@@ -289,9 +225,7 @@ class CITEKIT_ABC_Renderer {
 		}
 
 		$resolved_authors = CITEKIT_ABC_Authors::resolve( $post_id, $args['citation_authors'] );
-		// Per-author image overrides belong to manually entered author lists.
-		// Automatic WordPress/Co-Authors Plus authors should keep their own
-		// profile avatars, even if stale manual image data remains in a block.
+
 		if ( ! empty( CITEKIT_ABC_Authors::normalize_manual( $args['citation_authors'] ) ) ) {
 			$resolved_authors = CITEKIT_ABC_Authors::apply_image_overrides( $resolved_authors, $args['author_images'] );
 		}
@@ -307,7 +241,6 @@ class CITEKIT_ABC_Renderer {
 			$name = CITEKIT_ABC_Authors::display_list( $resolved_authors );
 		}
 
-		// Box heading: explicit title arg > global setting > automatic singular/plural.
 		$box_title = sanitize_text_field( (string) $args['title'] );
 		if ( '' === $box_title ) {
 			$global_title = isset( $options['author_box_title'] ) ? (string) $options['author_box_title'] : '';
@@ -316,16 +249,12 @@ class CITEKIT_ABC_Renderer {
 				: ( $author_count > 1 ? __( 'About the authors', 'author-box-citation' ) : __( 'About the author', 'author-box-citation' ) );
 		}
 
-		// CiteKit link tied to the citation panel: the heading links out (default), a
-		// visible reformat link, or none.
 		$link_mode = self::resolve_link_mode( $options );
 
 		$box_styles   = self::resolve_styles( $args['style'], $options );
 		$box_switcher = self::resolve_switcher( $args['style_switcher'], $options );
 		$box_toggle   = in_array( $args['toggle'], self::TOGGLES, true ) ? $args['toggle'] : 'rule';
 
-		// "More from …" links to each author's archive: an explicit
-		// show_more="true|false" wins, otherwise the site-wide default.
 		$more_links = self::resolve_show_more( $args['show_more'], $options )
 			? self::more_links( $resolved_authors, $post_id )
 			: array();
@@ -335,8 +264,6 @@ class CITEKIT_ABC_Renderer {
 			$more_label = __( 'More from %s', 'author-box-citation' );
 		}
 
-		// Export formats: an explicit per-box export="…" wins; otherwise the
-		// site-wide setting. export="none" hides them for this box.
 		$export_raw = $args['export'];
 		if ( null === $export_raw || '' === trim( (string) $export_raw ) || 'inherit' === strtolower( trim( (string) $export_raw ) ) ) {
 			$export_formats = CITEKIT_ABC_Exports::enabled_formats();
@@ -359,8 +286,6 @@ class CITEKIT_ABC_Renderer {
 		);
 		$reformat = CITEKIT_ABC_Citation::reformat_url( $citation );
 
-		// Resolve the combined/group avatar before building root classes so the
-		// wrapper can accurately distinguish compact text-only presentations.
 		$group_avatar = '';
 		if ( 'combined' === $author_layout && 'single' === $image_mode ) {
 			if ( ! empty( $image ) ) {
@@ -426,13 +351,6 @@ class CITEKIT_ABC_Renderer {
 		return (string) ob_get_clean();
 	}
 
-	/**
-	 * Render each resolved author as its own author card inside one author box.
-	 *
-	 * WordPress and Co-Authors Plus biographies are used automatically. Shared
-	 * block tagline/description fields are retained as a fallback when there is
-	 * only one resolved author, preserving the existing single-author workflow.
-	 */
 	private static function render_individual_authors( array $authors, $image_mode, $avatar_px, $layout, $shared_tagline, $shared_description, array $more_links = array(), $more_label = '' ) {
 		if ( empty( $authors ) ) {
 			return '';
@@ -476,9 +394,6 @@ class CITEKIT_ABC_Renderer {
 		return (string) ob_get_clean();
 	}
 
-	/**
-	 * Render the single citation toggle/panel shared by all author layouts.
-	 */
 	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'logo', $export_formats = array(), $toggle_label = '', $styles = array(), $show_switcher = false, $toggle = 'rule' ) {
 		$toggle_label = '' !== trim( (string) $toggle_label )
 			? (string) $toggle_label
@@ -579,16 +494,6 @@ class CITEKIT_ABC_Renderer {
 		return (string) ob_get_clean();
 	}
 
-	/**
-	 * Resolve the style list: an explicit style="a|b|c" wins, else the setting.
-	 */
-	/**
-	 * Whether this box shows "More from …" links.
-	 *
-	 * @param mixed $raw     Per-box value: true/false-like string, bool, or null to inherit.
-	 * @param array $options Plugin settings.
-	 * @return bool
-	 */
 	private static function resolve_show_more( $raw, array $options ) {
 		if ( is_bool( $raw ) ) {
 			return $raw;
@@ -603,16 +508,6 @@ class CITEKIT_ABC_Renderer {
 		return ! empty( $options['show_more'] );
 	}
 
-	/**
-	 * Archive links for the authors who have one, keyed by author position.
-	 *
-	 * An author is skipped when their archive would only list the post being
-	 * read, since "more from" would lead nowhere new.
-	 *
-	 * @param array $authors Resolved authors.
-	 * @param int   $post_id Current post.
-	 * @return array<int,array{name:string,url:string}>
-	 */
 	private static function more_links( array $authors, $post_id ) {
 		$current_counts = $post_id && 'post' === get_post_type( $post_id ) && 'publish' === get_post_status( $post_id );
 		$links          = array();
@@ -631,14 +526,6 @@ class CITEKIT_ABC_Renderer {
 		return $links;
 	}
 
-	/**
-	 * "More from …" markup. One author: the whole phrase is the link. Several:
-	 * each name is its own link inside the phrase.
-	 *
-	 * @param array  $links List of name/url pairs.
-	 * @param string $label Label containing %s for the name(s).
-	 * @return string
-	 */
 	private static function more_html( array $links, $label ) {
 		if ( empty( $links ) ) {
 			return '';
@@ -647,8 +534,6 @@ class CITEKIT_ABC_Renderer {
 			$label .= ' %s';
 		}
 		if ( 1 === count( $links ) ) {
-			// str_replace, not sprintf: a label is user text and may contain a
-			// stray "%" (e.g. "50% more from %s"), which sprintf rejects fatally.
 			$text = str_replace( '%s', $links[0]['name'], $label );
 			$html = '<a class="ck-abc__more-link" href="' . esc_url( $links[0]['url'] ) . '">' . esc_html( $text ) . '</a>';
 		} else {
@@ -670,9 +555,6 @@ class CITEKIT_ABC_Renderer {
 		return CITEKIT_ABC_Styles::normalize_list( $saved );
 	}
 
-	/**
-	 * Resolve whether the reader-facing style switcher shows.
-	 */
 	private static function resolve_switcher( $raw, array $options ) {
 		if ( null !== $raw && '' !== trim( (string) $raw ) ) {
 			return in_array( strtolower( trim( (string) $raw ) ), array( '1', 'true', 'yes', 'on' ), true );
@@ -680,30 +562,10 @@ class CITEKIT_ABC_Renderer {
 		return ! empty( $options['style_switcher'] );
 	}
 
-	/**
-	 * CiteKit brand mark, linked to citekit.com.
-	 *
-	 * The mark sits before the "Cite this article" label and carries the
-	 * outbound link, so the citation control reads as attribution rather than
-	 * as a promotional line. Filterable for both URL and markup.
-	 */
 	public static function branding_unlocked() {
-		/**
-		 * Whether the CiteKit mark may be replaced with the site's own logo.
-		 *
-		 * Detected the same way as other premium capabilities: the premium
-		 * placement module only exists in the premium build.
-		 */
 		return (bool) apply_filters( 'citekit_abc_branding_unlocked', class_exists( 'CITEKIT_ABC_Placement' ) );
 	}
 
-	/**
-	 * Resolve the effective link mode, enforcing the branding gate.
-	 *
-	 * 'custom' (the site's own logo) is premium; on a free build, or after a
-	 * downgrade with it still saved, it falls back to the mark. 'none' is
-	 * available to everyone.
-	 */
 	public static function resolve_link_mode( array $options ) {
 		$mode = isset( $options['citekit_link'] ) ? sanitize_key( (string) $options['citekit_link'] ) : 'logo';
 		if ( ! in_array( $mode, array( 'logo', 'custom', 'heading', 'reformat', 'none' ), true ) ) {
@@ -715,13 +577,6 @@ class CITEKIT_ABC_Renderer {
 		return $mode;
 	}
 
-	/**
-	 * The site's own logo, used in place of the CiteKit mark (premium).
-	 *
-	 * Falls back to the explicit URL setting, then the theme's custom logo,
-	 * then the site icon. With none of those available the CiteKit mark is
-	 * used, so the control is never left with an empty slot.
-	 */
 	private static function site_mark() {
 		$options = get_option( 'citekit_abc_settings', array() );
 		$src     = isset( $options['brand_logo_url'] ) ? trim( (string) $options['brand_logo_url'] ) : '';
@@ -764,8 +619,7 @@ class CITEKIT_ABC_Renderer {
 		}
 
 		$url = apply_filters( 'citekit_abc_credit_url', 'https://citekit.com/' );
-		// The current CiteKit [C] mark (rounded bracket corners), identical to the
-		// bibliography footer mark in CiteKit Reference Manager.
+
 		$svg = '<svg class="ck-abc__brand-icon" viewBox="0 0 400 400" width="16" height="16" aria-hidden="true" focusable="false">'
 			. '<path fill="currentColor" d="M34 34 H122 C127 34 130 37 130 42 V46 C130 51 127 54 122 54 H84 C78 54 74 58 74 64 V332 C74 338 78 342 84 342 H122 C127 342 130 345 130 350 V354 C130 359 127 362 122 362 H34 C29 362 26 359 26 354 V42 C26 37 29 34 34 34 Z"/>'
 			. '<path fill="currentColor" d="M253 105 L246 107 L239 113 L233 113 L220 107 L204 104 L174 107 L163 111 L146 121 L136 130 L126 143 L118 159 L112 181 L111 202 L114 224 L119 239 L128 255 L142 270 L162 282 L184 288 L217 288 L235 283 L253 273 L268 256 L273 243 L273 233 L266 230 L261 234 L254 246 L246 254 L236 260 L221 264 L210 264 L190 258 L175 245 L169 236 L163 221 L159 197 L160 170 L167 146 L173 136 L181 128 L195 121 L210 120 L229 126 L245 141 L258 164 L264 166 L269 164 L272 160 L272 156 L258 110 Z"/>'
@@ -782,13 +636,9 @@ class CITEKIT_ABC_Renderer {
 		return apply_filters( 'citekit_abc_brand_mark', $html, $url );
 	}
 
-	/**
-	 * Build an avatar for one resolved author.
-	 */
 	private static function author_avatar( array $author, $avatar_px ) {
 		$name = ! empty( $author['display_name'] ) ? $author['display_name'] : '';
 
-		// Explicit/manual image overrides win over profile sources.
 		if ( ! empty( $author['avatar_override'] ) && ! empty( $author['avatar'] ) ) {
 			return self::image_tag( $author['avatar'], $name, $avatar_px );
 		}
@@ -826,9 +676,6 @@ class CITEKIT_ABC_Renderer {
 		return self::placeholder_avatar( $name );
 	}
 
-	/**
-	 * Build a sanitized image tag.
-	 */
 	private static function image_tag( $url, $alt, $size ) {
 		$url = esc_url_raw( (string) $url );
 		if ( ! $url ) {

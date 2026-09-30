@@ -1,18 +1,8 @@
 <?php
-/**
- * Citation style formatters.
- *
- * Each style receives the same normalized citation data produced by
- * CITEKIT_ABC_Citation::build(), so author resolution (WordPress, guest
- * authors, and supported author-plugin integrations) is identical across
- * every style. Only the presentation of that data differs.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Styles {
-
 	const DEFAULT_STYLE = 'house';
 
 	const STYLES = array(
@@ -23,12 +13,6 @@ class CITEKIT_ABC_Styles {
 		'harvard' => 'Harvard',
 	);
 
-	/**
-	 * Whether more than one style is available on this install.
-	 *
-	 * SINGLE GATE POINT. Return a license check here to make multi-style a
-	 * premium feature; returning true keeps every style available to all.
-	 */
 	public static function multi_style_available() {
 		return (bool) apply_filters( 'citekit_abc_multi_style', true );
 	}
@@ -46,16 +30,6 @@ class CITEKIT_ABC_Styles {
 		return isset( self::STYLES[ $style ] ) ? $style : self::DEFAULT_STYLE;
 	}
 
-	/**
-	 * Normalize a style list such as "chicago|apa|mla" or "apa, mla".
-	 *
-	 * The first valid entry is the style rendered by default; the full list is
-	 * what a style switcher may offer. Invalid entries are dropped, duplicates
-	 * are collapsed, and an empty result falls back to the default style.
-	 *
-	 * @param string|array $raw Style list.
-	 * @return array<int,string>
-	 */
 	public static function normalize_list( $raw ) {
 		if ( is_array( $raw ) ) {
 			$parts = $raw;
@@ -85,13 +59,6 @@ class CITEKIT_ABC_Styles {
 		return $out;
 	}
 
-	/**
-	 * Format citation data in the requested style.
-	 *
-	 * @param string $style    Style key.
-	 * @param array  $citation Data from CITEKIT_ABC_Citation::build().
-	 * @return string Plain text citation.
-	 */
 	public static function format( $style, array $citation ) {
 		$style = self::normalize( $style );
 
@@ -102,6 +69,10 @@ class CITEKIT_ABC_Styles {
 		$url   = trim( (string) ( isset( $citation['url'] ) ? $citation['url'] : '' ) );
 		$year  = trim( (string) ( isset( $citation['year'] ) ? $citation['year'] : '' ) );
 		$date  = isset( $citation['date'] ) ? (string) $citation['date'] : '';
+
+		if ( '' !== $site && 1 === count( $names ) && 0 === strcasecmp( trim( $names[0] ), $site ) ) {
+			$site = '';
+		}
 
 		switch ( $style ) {
 			case 'apa':
@@ -138,23 +109,9 @@ class CITEKIT_ABC_Styles {
 
 		$out = trim( preg_replace( '/\s+/', ' ', $out ) );
 
-		/**
-		 * Filter a formatted citation string.
-		 *
-		 * @param string $out      Formatted citation.
-		 * @param string $style    Style key.
-		 * @param array  $citation Citation data.
-		 */
 		return apply_filters( 'citekit_abc_formatted_citation', $out, $style, $citation );
 	}
 
-	/**
-	 * Format every style in a list, keyed by style.
-	 *
-	 * @param array $styles   Style keys.
-	 * @param array $citation Citation data.
-	 * @return array<string,string>
-	 */
 	public static function format_all( array $styles, array $citation ) {
 		$out = array();
 		foreach ( $styles as $style ) {
@@ -197,9 +154,6 @@ class CITEKIT_ABC_Styles {
 		return trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $s ) ) );
 	}
 
-	/**
-	 * "Jane Smith" => "Smith, J."
-	 */
 	public static function initials( $name ) {
 		$parts = preg_split( '/\s+/', trim( (string) $name ), -1, PREG_SPLIT_NO_EMPTY );
 		if ( count( $parts ) < 2 ) {
@@ -216,9 +170,6 @@ class CITEKIT_ABC_Styles {
 		return $last . ', ' . implode( ' ', $initials );
 	}
 
-	/**
-	 * "Jane Smith" => "Smith, Jane"
-	 */
 	public static function invert( $name ) {
 		$parts = preg_split( '/\s+/', trim( (string) $name ), -1, PREG_SPLIT_NO_EMPTY );
 		if ( count( $parts ) < 2 ) {
@@ -228,9 +179,6 @@ class CITEKIT_ABC_Styles {
 		return $last . ', ' . implode( ' ', $parts );
 	}
 
-	/**
-	 * MLA/Chicago: only the first author is inverted.
-	 */
 	private static function invert_first( array $names, $last_sep ) {
 		if ( empty( $names ) ) {
 			return '';
@@ -256,9 +204,6 @@ class CITEKIT_ABC_Styles {
 		return implode( $sep, $items ) . $last_sep . $last;
 	}
 
-	/**
-	 * MLA uses "4 Mar. 2026"; Chicago uses "March 4, 2026".
-	 */
 	private static function date_parts( $date, $style ) {
 		$ts = $date ? strtotime( $date ) : false;
 		if ( ! $ts ) {

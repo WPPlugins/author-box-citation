@@ -1,17 +1,8 @@
 <?php
-/**
- * Shortcode handler for the author box.
- *
- * Tags:
- *   [author_box]            Friendly tag when available.
- *   [citekit_author_box]    Namespaced alias, always registered.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Shortcode {
-
 	const TAG       = 'citekit_author_box';
 	const ALIAS_TAG = 'author_box';
 

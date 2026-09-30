@@ -1,16 +1,8 @@
 <?php
-/**
- * Citation-aware page metadata.
- *
- * Outputs Google/Highwire citation_* meta tags that Zotero's Embedded Metadata
- * translator and other reference managers understand. Part of the free plugin.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Citation_Metadata {
-
 	public static function init() {
 		add_action( 'wp_head', array( __CLASS__, 'output_meta_tags' ), 5 );
 	}
@@ -18,29 +10,16 @@ class CITEKIT_ABC_Citation_Metadata {
 	public static function defaults() {
 		return array(
 			'citation_metadata_enabled'    => 1,
-			'citation_metadata_post_types' => array( 'post' ),
+			'citation_metadata_post_types' => array( 'post', 'page' ),
 		);
 	}
 
-	/**
-	 * Metadata on custom post types is a premium capability; the free build
-	 * limits it to standard posts. Detected the same way as the rest of the
-	 * plugin — the premium placement module is loaded only with premium code.
-	 *
-	 * @return bool
-	 */
 	private static function cpt_supported() {
 		return class_exists( 'CITEKIT_ABC_Placement' );
 	}
 
-	/**
-	 * Restrict a list of post-type keys to what this build may target.
-	 *
-	 * @param array $available Post-type keys.
-	 * @return array
-	 */
 	public static function allowed_post_types( array $available ) {
-		return self::cpt_supported() ? $available : array_values( array_intersect( $available, array( 'post' ) ) );
+		return self::cpt_supported() ? $available : array_values( array_intersect( $available, array( 'post', 'page' ) ) );
 	}
 
 	public static function sanitize( array $input, array $available_post_types ) {
@@ -84,6 +63,19 @@ class CITEKIT_ABC_Citation_Metadata {
 					<p class="description"><?php esc_html_e( 'Citation metadata and author schema are added to these content types.', 'author-box-citation' ); ?></p>
 				</td>
 			</tr>
+			<?php if ( class_exists( 'CITEKIT_ABC_Citation_Details' ) ) : ?>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Per-page details', 'author-box-citation' ); ?></th>
+				<td>
+					<p class="description" style="margin-top:0">
+						<?php esc_html_e( 'Every post and page has a “Citation details” panel in the editor sidebar: author, author type, title, date and site name. Whatever is set there drives the citation box, the citation metadata and the author schema together, so they cannot disagree.', 'author-box-citation' ); ?>
+					</p>
+					<p class="description">
+						<?php esc_html_e( 'Pages are cited as the site, as an organization, with no date — the date WordPress stores for a page is when someone created the draft, not when the work was published. Any page can say otherwise in its own panel.', 'author-box-citation' ); ?>
+					</p>
+				</td>
+			</tr>
+			<?php endif; ?>
 		</table>
 		<?php
 	}
@@ -113,32 +105,77 @@ class CITEKIT_ABC_Citation_Metadata {
 
 		$manual_authors = self::manual_authors_for_post( $post_id );
 		$data           = CITEKIT_ABC_Citation::build( $manual_authors, $post_id );
-		if ( empty( $data['title'] ) || empty( $data['authors'] ) || empty( $data['date'] ) ) {
+
+		if ( empty( $data['title'] ) ) {
 			return;
 		}
 
+		$url      = isset( $data['url'] ) ? (string) $data['url'] : '';
+		$site     = isset( $data['site'] ) ? (string) $data['site'] : '';
+		$iso      = isset( $data['date'] ) ? (string) $data['date'] : '';
+		$date     = str_replace( '-', '/', $iso );
+		$modified = get_post_modified_time( 'Y-m-d', true, $post_id );
+
 		self::meta( 'citation_title', $data['title'] );
-		foreach ( $data['authors'] as $author ) {
+
+		$names = array();
+		foreach ( (array) $data['authors'] as $author ) {
 			$name = isset( $author['display_name'] ) ? trim( (string) $author['display_name'] ) : '';
 			if ( '' !== $name ) {
+				$names[] = $name;
 				self::meta( 'citation_author', $name );
 			}
 		}
 
-		$date = str_replace( '-', '/', (string) $data['date'] );
-		self::meta( 'citation_date', $date );
-		self::meta( 'citation_publication_date', $date );
-		self::meta( 'citation_public_url', isset( $data['url'] ) ? $data['url'] : '' );
-		self::meta( 'citation_publisher', isset( $data['site'] ) ? $data['site'] : '' );
+		if ( '' !== $date ) {
+			self::meta( 'citation_date', $date );
+			self::meta( 'citation_publication_date', $date );
+			self::meta( 'citation_online_date', $date );
+		}
+		if ( $modified && $modified !== $iso ) {
+			self::meta( 'citation_last_modified_date', str_replace( '-', '/', $modified ) );
+		}
+		self::meta( 'citation_public_url', $url );
+		self::meta( 'citation_fulltext_html_url', $url );
+		self::meta( 'citation_publisher', $site );
 		self::meta( 'citation_language', get_bloginfo( 'language' ) );
+
+		self::meta( 'DC.title', $data['title'] );
+		foreach ( $names as $name ) {
+			self::meta( 'DC.creator', $name );
+		}
+		if ( '' !== $iso ) {
+			self::meta( 'DC.date', $iso );
+			self::meta( 'DC.issued', $iso );
+		}
+		if ( $modified ) {
+			self::meta( 'DC.modified', $modified );
+		}
+		self::meta( 'DC.publisher', $site );
+		self::meta( 'DC.identifier', $url );
+		self::meta( 'DC.language', get_bloginfo( 'language' ) );
+		self::meta( 'DC.type', 'Text' );
+
+		if ( $names ) {
+			self::meta( 'author', implode( ', ', $names ) );
+		}
+
+		if ( '' !== $iso ) {
+			self::property( 'article:published_time', get_post_time( 'c', true, $post_id ) );
+		}
+		if ( $modified ) {
+			self::property( 'article:modified_time', get_post_modified_time( 'c', true, $post_id ) );
+		}
 	}
 
+	private static function property( $property, $content ) {
+		$content = trim( wp_strip_all_tags( (string) $content ) );
+		if ( '' === $content ) {
+			return;
+		}
+		echo '<meta property="' . esc_attr( $property ) . '" content="' . esc_attr( $content ) . '">' . "\n";
+	}
 
-	/**
-	 * Keep page-level metadata aligned with a manually configured citation box
-	 * when the post contains one. Automatic placement has no manual override,
-	 * so the normal WordPress / Co-Authors Plus resolver is used there.
-	 */
 	public static function manual_authors_for_post( $post_id ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {

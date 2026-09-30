@@ -1,22 +1,13 @@
 <?php
-/**
- * Gutenberg block registration.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Block {
-
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_routes' ) );
 	}
 
-	/**
-	 * Register the editor-only author lookup used to label manual description
-	 * override fields when authors are being resolved automatically.
-	 */
 	public static function register_rest_routes() {
 		register_rest_route(
 			'cite-this-article/v1',
@@ -94,14 +85,6 @@ class CITEKIT_ABC_Block {
 		}
 	}
 
-	/**
-	 * Render the Author Archive Header block.
-	 *
-	 * On an author archive it shows that author, unless a profile header has
-	 * already been output on the page (one per page, first placement wins).
-	 * In the editor's server-side preview, where there's no archive being
-	 * viewed, it previews the signed-in user. Anywhere else it renders nothing.
-	 */
 	public static function render_archive_header( $attributes ) {
 		$author  = CITEKIT_ABC_Authors::archive_author();
 		$preview = false;
@@ -133,12 +116,6 @@ class CITEKIT_ABC_Block {
 		return sprintf( '<div %1$s>%2$s</div>', get_block_wrapper_attributes(), $html );
 	}
 
-	/**
-	 * Render the citation-only block.
-	 *
-	 * Maps block attributes onto the same renderer entry point the
-	 * [cite_this_article] shortcode uses, so both stay in step.
-	 */
 	public static function render_citation( $attributes ) {
 		$a = is_array( $attributes ) ? $attributes : array();
 		CITEKIT_ABC_Assets::mark_used();
@@ -183,7 +160,7 @@ class CITEKIT_ABC_Block {
 				'avatar_shape'                 => self::str( $a, 'avatarShape', 'round' ),
 				'avatar_size'                  => self::str( $a, 'avatarSize', 'md' ),
 				'citation_authors'             => sanitize_textarea_field( self::str( $a, 'citationAuthors' ) ),
-				// Keep positions (empty slots included) so images line up with authors.
+
 				'author_images'                => array_map( 'esc_url_raw', self::scalars( $a, 'authorImages', true ) ),
 				'author_description_overrides' => self::sanitize_description_overrides( isset( $a['authorDescriptions'] ) ? $a['authorDescriptions'] : array() ),
 				'style'                        => implode( '|', array_map( 'sanitize_key', $styles ) ),
@@ -201,27 +178,10 @@ class CITEKIT_ABC_Block {
 		);
 	}
 
-	/**
-	 * Read a string attribute. Block attributes come from post content and are
-	 * not type-checked on render, so anything non-scalar falls back to $default.
-	 *
-	 * @param array  $attributes Block attributes.
-	 * @param string $key        Attribute name.
-	 * @param string $default    Fallback value.
-	 * @return string
-	 */
 	private static function str( array $attributes, $key, $default = '' ) {
 		return isset( $attributes[ $key ] ) && is_scalar( $attributes[ $key ] ) ? (string) $attributes[ $key ] : $default;
 	}
 
-	/**
-	 * Read a list attribute, keeping only scalar entries as strings.
-	 *
-	 * @param array  $attributes      Block attributes.
-	 * @param string $key             Attribute name.
-	 * @param bool   $keep_positions  Replace non-scalars with '' instead of dropping them.
-	 * @return string[]
-	 */
 	private static function scalars( array $attributes, $key, $keep_positions = false ) {
 		if ( empty( $attributes[ $key ] ) || ! is_array( $attributes[ $key ] ) ) {
 			return array();

@@ -1,16 +1,8 @@
 <?php
-/**
- * Reference-manager exports (BibTeX, RIS, CSL-JSON).
- *
- * Lets readers download the article as a portable reference for citation and
- * reference-management software. Part of the free plugin.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Exports {
-
 	const FORMATS = array( 'bibtex', 'ris', 'csljson' );
 
 	public static function defaults() {
@@ -56,11 +48,6 @@ class CITEKIT_ABC_Exports {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_download' ), 0 );
 	}
 
-	/**
-	 * Return enabled export formats.
-	 *
-	 * @return array
-	 */
 	public static function enabled_formats() {
 		$options = get_option( CITEKIT_ABC_Admin::OPTION_KEY, array() );
 		if ( isset( $options['exports_enabled'] ) && empty( $options['exports_enabled'] ) ) {
@@ -74,14 +61,6 @@ class CITEKIT_ABC_Exports {
 		return array_values( array_intersect( self::FORMATS, array_map( 'sanitize_key', $formats ) ) );
 	}
 
-	/**
-	 * Normalize a user-supplied format list (string or array) into canonical
-	 * format keys. Accepts friendly aliases so authors can write
-	 * export="bib,ris,csl-json". Returns array() for an empty/none-ish value.
-	 *
-	 * @param string|array $raw Formats.
-	 * @return array
-	 */
 	public static function normalize_formats( $raw ) {
 		$aliases = array(
 			'bib'      => 'bibtex',
@@ -105,23 +84,10 @@ class CITEKIT_ABC_Exports {
 		return array_values( array_intersect( self::FORMATS, $out ) );
 	}
 
-	/**
-	 * Whether a per-box export value explicitly means "hide all exports".
-	 *
-	 * @param string $raw Raw attribute value.
-	 * @return bool
-	 */
 	public static function is_disabled_value( $raw ) {
 		return in_array( strtolower( trim( (string) $raw ) ), array( 'none', 'false', '0', 'off', 'no' ), true );
 	}
 
-	/**
-	 * Build a public download URL.
-	 *
-	 * @param string $format  Export format.
-	 * @param int    $post_id Post ID.
-	 * @return string
-	 */
 	public static function url( $format, $post_id, $manual_authors = array() ) {
 		$format = sanitize_key( $format );
 		if ( ! in_array( $format, self::FORMATS, true ) ) {
@@ -151,21 +117,10 @@ class CITEKIT_ABC_Exports {
 		return add_query_arg( rawurlencode_deep( $args ), home_url( '/' ) );
 	}
 
-	/**
-	 * Sign a manual author list so the public export endpoint only honours
-	 * author names the site itself rendered into an export link.
-	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $authors Pipe-separated author names.
-	 * @return string
-	 */
 	private static function sign( $post_id, $authors ) {
 		return wp_hash( 'citekit_abc_export|' . absint( $post_id ) . '|' . $authors );
 	}
 
-	/**
-	 * Intercept export requests before theme output.
-	 */
 	public static function maybe_download() {
 		if ( empty( $_GET['citekit_abc_export'] ) || empty( $_GET['citekit_abc_post'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
@@ -185,8 +140,6 @@ class CITEKIT_ABC_Exports {
 			exit;
 		}
 
-		// Manual authors are only honoured with a valid signature; otherwise the
-		// export falls back to the post's own resolved authors.
 		$manual_authors = '';
 		if ( isset( $_GET['citekit_abc_authors'], $_GET['citekit_abc_sig'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$raw_authors = (string) wp_unslash( $_GET['citekit_abc_authors'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified against the signature before use, then sanitized.
@@ -218,7 +171,6 @@ class CITEKIT_ABC_Exports {
 				break;
 		}
 
-		// Public, non-personalised data: let browsers and page caches reuse it.
 		header_remove( 'Expires' );
 		header_remove( 'Pragma' );
 		header( 'Cache-Control: public, max-age=3600' );
@@ -231,7 +183,9 @@ class CITEKIT_ABC_Exports {
 	}
 
 	private static function bibtex( array $data, $slug ) {
-		$key = preg_replace( '/[^A-Za-z0-9_-]/', '', $slug . ( isset( $data['year'] ) ? $data['year'] : '' ) );
+		$year = empty( $data['no_date'] ) ? (string) ( $data['year'] ?? '' ) : '';
+
+		$key = preg_replace( '/[^A-Za-z0-9_-]/', '', $slug . $year );
 		$key = $key ? $key : 'citekit';
 
 		$corporate = isset( $data['author_type'] ) && 'organization' === $data['author_type'];
@@ -239,7 +193,7 @@ class CITEKIT_ABC_Exports {
 
 		$fields = array(
 			'title'        => isset( $data['title'] ) ? $data['title'] : '',
-			'year'         => isset( $data['year'] ) ? $data['year'] : '',
+			'year'         => $year,
 			'howpublished' => isset( $data['site'] ) ? $data['site'] : '',
 			'url'          => isset( $data['url'] ) ? $data['url'] : '',
 			'doi'          => isset( $data['doi'] ) ? $data['doi'] : '',
@@ -250,7 +204,6 @@ class CITEKIT_ABC_Exports {
 
 		$lines = array( '@misc{' . $key . ',' );
 		if ( '' !== $authors ) {
-			// Already escaped per name, so organization braces survive.
 			$lines[] = '  author = {' . $authors . '},';
 		}
 		foreach ( $fields as $name => $value ) {
@@ -288,6 +241,10 @@ class CITEKIT_ABC_Exports {
 			'PB' => 'publisher',
 			'UR' => 'url',
 		);
+
+		if ( ! empty( $data['no_date'] ) ) {
+			unset( $map['PY'] );
+		}
 		foreach ( $map as $tag => $key ) {
 			if ( ! empty( $data[ $key ] ) ) {
 				$lines[] = $tag . '  - ' . self::single_line( $data[ $key ] );
@@ -337,15 +294,6 @@ class CITEKIT_ABC_Exports {
 		return $out;
 	}
 
-	/**
-	 * BibTeX author list. Organization names are wrapped in an extra brace
-	 * group so reference managers don't parse "Example Journal" as a person
-	 * named Journal, E.
-	 *
-	 * @param array $authors   Resolved authors.
-	 * @param bool  $corporate Whether the authors are organizations.
-	 * @return string Escaped author field value.
-	 */
 	private static function bibtex_authors( array $authors, $corporate = false ) {
 		$names = array();
 		foreach ( $authors as $author ) {

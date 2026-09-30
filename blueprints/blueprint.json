@@ -1,0 +1,34 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/?p=4",
+	"preferredVersions": {
+		"php": "8.2",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "author-box-citation"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "Example Journal",
+				"blogdescription": "A demo publication for Cite This Article"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require_once '/wordpress/wp-load.php'; $u = wp_update_user( array( 'ID' => 1, 'display_name' => 'Dr. Jane Smith', 'description' => 'Jane Smith is a marine ecologist writing about estuary systems and coastal recovery.' ) ); wp_insert_post( array( 'ID' => 4, 'import_id' => 4, 'post_title' => 'Field Notes on Estuary Recovery', 'post_status' => 'publish', 'post_author' => 1, 'post_date' => '2026-03-04 09:00:00', 'post_content' => \"<!-- wp:paragraph -->\\n<p>Estuaries recover on their own timescale. This demo post shows the author box and the citation panel that Cite This Article adds beneath it.</p>\\n<!-- /wp:paragraph -->\\n\\n<!-- wp:shortcode -->\\n[author_box style=\\\"apa|mla|chicago\\\" style_switcher=\\\"true\\\"]\\n<!-- /wp:shortcode -->\\n\\n<!-- wp:paragraph -->\\n<p>Below is the citation on its own, with no author box, for sites that already have their own author block.</p>\\n<!-- /wp:paragraph -->\\n\\n<!-- wp:shortcode -->\\n[cite_this_article toggle=\\\"open\\\" style=\\\"apa|mla|chicago|harvard\\\" style_switcher=\\\"true\\\"]\\n<!-- /wp:shortcode -->\" ) );"
+		}
+	]
+}

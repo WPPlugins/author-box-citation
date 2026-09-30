@@ -1,7 +1,4 @@
-/*!
- * Cite This Article ~ Author Box — block editor script.
- * Vanilla wp.* globals; no build step required.
- */
+
 ( function ( wp ) {
 	'use strict';
 
@@ -40,10 +37,6 @@
 		{ key: 'harvard', label: __( 'Harvard', 'author-box-citation' ) }
 	];
 
-	/**
-	 * Toggle a citation style, preserving pick order — the first entry is the
-	 * style that renders, matching style="chicago|apa|mla" in the shortcode.
-	 */
 	function toggleCitationStyle( current, key ) {
 		var next = ( current || [] ).slice();
 		var at = next.indexOf( key );
@@ -521,10 +514,6 @@
 				)
 			);
 
-			// Preview of the "More from …" line. The editor can't know each
-			// author's post count, so it previews the link whenever it's
-			// switched on for this box; the front end hides it where it
-			// would lead nowhere.
 			var moreLabel = attributes.moreLabel || __( 'More from %s', 'author-box-citation' );
 			if ( moreLabel.indexOf( '%s' ) === -1 ) { moreLabel += ' %s'; }
 			var morePreview = function ( names ) {

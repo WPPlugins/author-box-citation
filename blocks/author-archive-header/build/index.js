@@ -1,10 +1,4 @@
-/*!
- * Cite This Article — Author Archive Header block editor script.
- * Vanilla wp.* globals; no build step required, matching the other blocks.
- *
- * The preview is real front-end output. In the Site Editor there's no
- * archive being viewed, so the server previews the signed-in user's profile.
- */
+
 ( function ( wp ) {
 	'use strict';
 

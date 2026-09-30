@@ -1,13 +1,4 @@
-/*!
- * Cite This Article ~ Author Box — front-end styles
- *
- * Author presentation:
- *   .ck-abc--authors-combined | .ck-abc--authors-individual
- * Image presentation:
- *   .ck-abc--images-single | .ck-abc--images-individual | .ck-abc--images-none
- * Card orientation:
- *   .ck-abc--horizontal | .ck-abc--vertical
- */
+
 
 .ck-abc {
 	--ck-ink: #0a0a0a;
@@ -49,7 +40,6 @@
 .ck-abc--avatar-md { --ck-avatar-size: 88px; }
 .ck-abc--avatar-lg { --ck-avatar-size: 112px; }
 
-/* ---- Eyebrow ---- */
 .ck-abc__eyebrow {
 	font-family: var(--ck-mono);
 	font-size: 10.5px;
@@ -69,13 +59,6 @@
 	background: var(--ck-rule-soft);
 }
 
-
-
-/* ---- Compact combined presentation ----
- * Used when a combined author box has no avatar, tagline, or description.
- * Keeps a text-only byline + citation control from inheriting the generous
- * spacing intended for full author profiles.
- */
 .ck-abc--compact {
 	padding-top: 1.15rem;
 	padding-bottom: 1.05rem;
@@ -95,11 +78,6 @@
 	margin-top: 0.9rem;
 }
 
-/* ---- Citation-only presentation ----
- * [cite_this_article] / citekit_abc_citation(): the citation with no author
- * presentation, for sites that supply their own author block. Drops the card
- * rules and outer spacing so it can sit directly beneath existing markup.
- */
 .ck-abc--citation-only {
 	margin: 1.75rem 0;
 	padding: 0;
@@ -113,10 +91,6 @@
 }
 .ck-abc--citation-text .ck-abc__citation-text { color: var(--ck-ink-soft); }
 
-/* ---- Citation control row ----
- * The CiteKit mark precedes the "Cite this article" control and carries the
- * outbound link; the control itself stays a plain button.
- */
 .ck-abc__cite-row {
 	display: flex;
 	align-items: center;
@@ -141,10 +115,7 @@
 	text-transform: uppercase;
 	color: var(--ck-ink);
 }
-/* Boxed: the border lives on the row, so the mark sits inside the box with
- * the label. The mark stays a sibling anchor rather than nesting inside the
- * button, which would be invalid markup.
- */
+
 .ck-abc__cite-row--boxed {
 	display: inline-flex;
 	border: 1px solid var(--ck-rule);
@@ -173,7 +144,6 @@
 	text-transform: none;
 }
 
-/* ---- Citation style switcher ---- */
 .ck-abc__styles {
 	display: flex;
 	align-items: center;
@@ -213,7 +183,6 @@
 	color: var(--ck-cite-btn);
 }
 
-/* ---- Combined author layout ---- */
 .ck-abc__inner {
 	display: grid;
 	grid-template-columns: var(--ck-avatar-size) minmax(0, 1fr);
@@ -224,7 +193,6 @@
 	grid-template-columns: minmax(0, 1fr);
 }
 
-/* ---- Individual author layout ---- */
 .ck-abc__author-list {
 	display: grid;
 	gap: 1.05rem;
@@ -248,7 +216,6 @@
 .ck-abc__author .ck-abc__description { margin-bottom: 0; }
 .ck-abc__citation-area { margin-top: 1.15rem; }
 
-/* ---- Vertical card orientation ---- */
 .ck-abc--vertical .ck-abc__inner,
 .ck-abc--vertical .ck-abc__author {
 	grid-template-columns: minmax(0, 1fr);
@@ -274,7 +241,6 @@
 .ck-abc--vertical .ck-abc__cite-toggle { margin-left: auto; margin-right: auto; }
 .ck-abc--vertical .ck-abc__citation-area { margin-left: auto; margin-right: auto; }
 
-/* ---- Avatar ---- */
 .ck-abc__avatar {
 	width: var(--ck-avatar-size);
 	height: var(--ck-avatar-size);
@@ -305,7 +271,6 @@
 	line-height: 1;
 }
 
-/* ---- Author content ---- */
 .ck-abc__body { min-width: 0; }
 .ck-abc__name {
 	font-family: var(--ck-serif);
@@ -337,7 +302,6 @@
 .ck-abc__description p { margin: 0 0 0.5rem; }
 .ck-abc__description p:last-child { margin-bottom: 0; }
 
-/* ---- "More from" author archive links ---- */
 .ck-abc__more {
 	font-family: var(--ck-sans);
 	font-size: 14px;
@@ -360,7 +324,6 @@
 	outline: none;
 }
 
-/* ---- Cite toggle ---- */
 .ck-abc__cite-toggle {
 	display: inline-flex;
 	align-items: center;
@@ -392,7 +355,7 @@
 	transform-origin: left;
 	transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-/* Keep the citation toggle visually stable when themes apply global button hover styles. */
+
 .ck-abc button.ck-abc__cite-toggle:hover,
 .ck-abc button.ck-abc__cite-toggle:focus,
 .ck-abc button.ck-abc__cite-toggle:focus-visible,
@@ -413,7 +376,6 @@
 }
 .ck-abc__cite-toggle[aria-expanded="true"] .ck-abc__cite-toggle-caret { transform: rotate(180deg); }
 
-/* ---- Citation panel ---- */
 .ck-abc__panel {
 	margin-top: 1.1rem;
 	animation: ck-abc-fade 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -513,7 +475,6 @@ a.ck-abc__panel-label--link:focus-visible {
 .ck-abc__reformat:hover .ck-abc__reformat-arrow,
 .ck-abc__reformat:focus-visible .ck-abc__reformat-arrow { transform: translateX(3px); }
 
-/* ---- Responsive ---- */
 @media (max-width: 560px) {
 	.ck-abc { padding: 1.3rem 0; }
 	.ck-abc.ck-abc--compact { padding: 1rem 0 0.95rem; }
@@ -531,7 +492,6 @@ a.ck-abc__panel-label--link:focus-visible {
 	.ck-abc__copy { position: static; margin-bottom: 0.6rem; }
 }
 
-/* ---- Export controls ---- */
 .ck-abc__exports {
 	display: flex;
 	flex-wrap: wrap;
@@ -569,8 +529,6 @@ a.ck-abc__panel-label--link:focus-visible {
 	outline: none;
 }
 
-/* Keep citation dropdown links/buttons dark even when a theme applies broad
- * white hover colors to buttons or anchors. */
 .ck-abc button.ck-abc__cite-toggle,
 .ck-abc button.ck-abc__cite-toggle:visited,
 .ck-abc button.ck-abc__cite-toggle:hover,
@@ -602,12 +560,6 @@ a.ck-abc__panel-label--link:focus-visible {
 	-webkit-text-fill-color: var(--ck-muted);
 }
 
-/* ---- Author archive header ----
- * The archive author's profile in the archive header: no citation, website
- * and post count underneath. Used by the "author profile in the archive
- * header" setting, the Author Archive Header block, and
- * citekit_abc_author_archive_header().
- */
 .ck-abc--archive {
 	margin: 0 0 2.5rem;
 	padding: 0 0 1.75rem;
@@ -655,9 +607,6 @@ a.ck-abc__panel-label--link:focus-visible {
 	}
 }
 
-/* Classic themes, under the theme's own heading: no name (the heading
- * already shows it). When it lands just before the post list, it may sit
- * inside the theme's grid or flex wrapper, so it claims a full row there. */
 .ck-abc--archive-inline {
 	margin: 1rem 0 2rem;
 	padding: 0 0 1.5rem;

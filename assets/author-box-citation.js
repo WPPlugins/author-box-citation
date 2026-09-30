@@ -1,7 +1,4 @@
-/*!
- * Author Box with Citation — front-end script
- * Vanilla JS, no dependencies.
- */
+
 ( function () {
 	'use strict';
 
@@ -10,10 +7,6 @@
 	var COPY_LABEL   = i18n.copy       || 'Copy';
 	var FAIL_LABEL   = i18n.copyFailed || 'Press Ctrl+C to copy';
 
-	/**
-	 * Toggle the citation panel open/closed.
-	 * @param {HTMLButtonElement} btn
-	 */
 	function handleToggle( btn ) {
 		var controlsId = btn.getAttribute( 'aria-controls' );
 		if ( ! controlsId ) { return; }
@@ -30,11 +23,6 @@
 		}
 	}
 
-	/**
-	 * Legacy fallback copy using a hidden textarea + execCommand.
-	 * @param {string} text
-	 * @returns {boolean} success
-	 */
 	function legacyCopy( text ) {
 		var ta = document.createElement( 'textarea' );
 		ta.value = text;
@@ -54,12 +42,6 @@
 		return ok;
 	}
 
-	/**
-	 * Flash temporary label on the copy button.
-	 * @param {HTMLButtonElement} btn
-	 * @param {string} label
-	 * @param {boolean} success
-	 */
 	function flashLabel( btn, label, success ) {
 		var labelEl = btn.querySelector( '.ck-abc__copy-label' );
 		if ( ! labelEl ) { return; }
@@ -80,10 +62,6 @@
 		}, 2000 );
 	}
 
-	/**
-	 * Copy citation text to clipboard.
-	 * @param {HTMLButtonElement} btn
-	 */
 	function handleCopy( btn ) {
 		var text = btn.getAttribute( 'data-citation' );
 		if ( ! text ) { return; }
@@ -108,10 +86,6 @@
 
 
 
-	/**
-	 * Switch the visible citation to another style.
-	 * @param {HTMLButtonElement} btn
-	 */
 	function handleStyle( btn ) {
 		var panelId = btn.getAttribute( 'data-panel' );
 		var text    = btn.getAttribute( 'data-citation' );
@@ -136,9 +110,6 @@
 		}
 	}
 
-	/**
-	 * Delegated click handler so dynamically-inserted boxes work too.
-	 */
 	function onClick( e ) {
 		if ( ! e.target || ! e.target.closest ) { return; }
 

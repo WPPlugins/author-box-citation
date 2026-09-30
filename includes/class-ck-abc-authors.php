@@ -1,26 +1,8 @@
 <?php
-/**
- * Author resolution and normalization.
- *
- * @package AuthorBoxCitation
- */
+
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Authors {
-
-	/**
-	 * Resolve article authors for a post.
-	 *
-	 * Priority:
-	 * 1. Explicit/manual authors passed by the block or shortcode.
-	 * 2. Co-Authors Plus when enabled and available.
-	 * 3. Native WordPress post author.
-	 * 4. Site name fallback.
-	 *
-	 * @param int          $post_id Post ID.
-	 * @param array|string $manual  Optional manual author names.
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function resolve( $post_id = 0, $manual = array() ) {
 		$manual_authors = self::normalize_manual( $manual );
 		if ( ! empty( $manual_authors ) ) {
@@ -57,12 +39,6 @@ class CITEKIT_ABC_Authors {
 		);
 	}
 
-	/**
-	 * Parse manual author input from an array or a newline/pipe/semicolon list.
-	 *
-	 * @param array|string $manual Raw manual authors.
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function normalize_manual( $manual ) {
 		if ( is_string( $manual ) ) {
 			$manual = preg_split( '/(?:\r\n|\r|\n|\||;)+/', $manual );
@@ -109,16 +85,6 @@ class CITEKIT_ABC_Authors {
 		return $authors;
 	}
 
-	/**
-	 * Apply positional image overrides to resolved authors.
-	 *
-	 * This is primarily useful for manually entered authors, which do not have
-	 * WordPress/Co-Authors Plus profile images to resolve automatically.
-	 *
-	 * @param array        $authors Resolved author objects.
-	 * @param array|string $images  Image URLs, in author order.
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function apply_image_overrides( array $authors, $images ) {
 		$images = self::normalize_images( $images );
 		if ( empty( $images ) ) {
@@ -135,18 +101,6 @@ class CITEKIT_ABC_Authors {
 		return $authors;
 	}
 
-	/**
-	 * Apply per-author description overrides by display name.
-	 *
-	 * Blank override values intentionally fall back to the automatic WordPress
-	 * or Co-Authors Plus profile description. Using names as keys means a stale
-	 * override will fail closed if an author's display name changes instead of
-	 * being applied to a different author by position.
-	 *
-	 * @param array $authors   Resolved author objects.
-	 * @param mixed $overrides Associative array keyed by author display name.
-	 * @return array<int,array<string,mixed>>
-	 */
 	public static function apply_description_overrides( array $authors, $overrides ) {
 		if ( ! is_array( $overrides ) || empty( $overrides ) ) {
 			return $authors;
@@ -182,16 +136,8 @@ class CITEKIT_ABC_Authors {
 		return $authors;
 	}
 
-	/**
-	 * Normalize an array/string of author image URLs.
-	 *
-	 * @param array|string $images Raw image list.
-	 * @return array<int,string>
-	 */
 	public static function normalize_images( $images ) {
 		if ( is_string( $images ) ) {
-			// Preserve empty positional slots (e.g. first| |third) so image
-			// overrides continue to line up with the author order.
 			$images = preg_split( '/\r\n|\r|\n|\||;/', $images );
 		}
 		if ( ! is_array( $images ) ) {
@@ -206,12 +152,6 @@ class CITEKIT_ABC_Authors {
 		return $clean;
 	}
 
-	/**
-	 * Convert Co-Authors Plus objects into Cite This Article author objects.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return array<int,array<string,mixed>>
-	 */
 	private static function from_coauthors_plus( $post_id ) {
 		$resolved  = array();
 		$coauthors = get_coauthors( $post_id );
@@ -230,13 +170,6 @@ class CITEKIT_ABC_Authors {
 		return $resolved;
 	}
 
-	/**
-	 * Normalize one Co-Authors Plus author object (a guest author or a mapped
-	 * WordPress user) into a Cite This Article author.
-	 *
-	 * @param mixed $author Co-Authors Plus author object.
-	 * @return array<string,mixed>|null
-	 */
 	private static function normalize_coauthor( $author ) {
 		if ( ! is_object( $author ) ) {
 			return null;
@@ -272,12 +205,6 @@ class CITEKIT_ABC_Authors {
 		);
 	}
 
-	/**
-	 * Resolve the native WordPress author.
-	 *
-	 * @param int $post_id Post ID.
-	 * @return array<int,array<string,mixed>>
-	 */
 	private static function from_wordpress( $post_id ) {
 		$author_id = (int) get_post_field( 'post_author', $post_id );
 		if ( ! $author_id ) {
@@ -287,12 +214,6 @@ class CITEKIT_ABC_Authors {
 		return null === $author ? array() : array( $author );
 	}
 
-	/**
-	 * Normalize a WordPress user into a Cite This Article author.
-	 *
-	 * @param int $user_id User ID.
-	 * @return array<string,mixed>|null
-	 */
 	private static function from_user( $user_id ) {
 		$user_id = absint( $user_id );
 		if ( ! $user_id ) {
@@ -315,17 +236,6 @@ class CITEKIT_ABC_Authors {
 		);
 	}
 
-	/**
-	 * The author an author archive belongs to, normalized like any other
-	 * author, or null when the current request isn't an author archive.
-	 *
-	 * Co-Authors Plus swaps the queried object for its own author object on
-	 * guest-author archives (and on accounts linked to a guest profile), so
-	 * that object is honoured whatever the author-source setting says: the
-	 * archive belongs to that person either way.
-	 *
-	 * @return array<string,mixed>|null
-	 */
 	public static function archive_author() {
 		if ( ! is_author() ) {
 			return null;
@@ -333,12 +243,6 @@ class CITEKIT_ABC_Authors {
 		return self::from_archive_object( get_queried_object() );
 	}
 
-	/**
-	 * Normalize an author archive's queried object.
-	 *
-	 * @param mixed $object WP_User or Co-Authors Plus author object.
-	 * @return array<string,mixed>|null
-	 */
 	public static function from_archive_object( $object ) {
 		if ( $object instanceof WP_User ) {
 			return self::from_user( $object->ID );
@@ -353,16 +257,6 @@ class CITEKIT_ABC_Authors {
 		return $author_id ? self::from_user( $author_id ) : null;
 	}
 
-	/**
-	 * The author's archive URL ("all posts by this author"), or '' when the
-	 * author has none: manual names and the site-name fallback don't.
-	 *
-	 * Co-Authors Plus filters author links, so passing the co-author's
-	 * nicename yields the right URL for guest authors too.
-	 *
-	 * @param array $author Normalized author.
-	 * @return string
-	 */
 	public static function author_url( array $author ) {
 		$source = isset( $author['source'] ) ? $author['source'] : '';
 		if ( 'co-authors-plus' === $source && ! empty( $author['coauthor_object'] ) && is_object( $author['coauthor_object'] ) ) {
@@ -377,12 +271,6 @@ class CITEKIT_ABC_Authors {
 		return '';
 	}
 
-	/**
-	 * The author's own website from their profile, or ''.
-	 *
-	 * @param array $author Normalized author.
-	 * @return string
-	 */
 	public static function website( array $author ) {
 		$url = '';
 		if ( ! empty( $author['coauthor_object'] ) && is_object( $author['coauthor_object'] ) && ! empty( $author['coauthor_object']->website ) ) {
@@ -393,13 +281,6 @@ class CITEKIT_ABC_Authors {
 		return esc_url_raw( $url );
 	}
 
-	/**
-	 * How many published posts the author's archive lists, or null when it
-	 * can't be counted (the link is then shown rather than hidden).
-	 *
-	 * @param array $author Normalized author.
-	 * @return int|null
-	 */
 	public static function archive_post_count( array $author ) {
 		$source = isset( $author['source'] ) ? $author['source'] : '';
 		if ( 'co-authors-plus' === $source && ! empty( $author['coauthor_object'] ) ) {
@@ -418,12 +299,6 @@ class CITEKIT_ABC_Authors {
 		return null;
 	}
 
-	/**
-	 * Return a readable author list for the box/citation.
-	 *
-	 * @param array $authors Normalized authors.
-	 * @return string
-	 */
 	public static function display_list( array $authors ) {
 		$names = array();
 		foreach ( $authors as $author ) {
@@ -447,20 +322,10 @@ class CITEKIT_ABC_Authors {
 		return implode( ', ', $names ) . ', ' . __( 'and', 'author-box-citation' ) . ' ' . $last;
 	}
 
-	/**
-	 * Whether Co-Authors Plus can currently provide authors.
-	 *
-	 * @return bool
-	 */
 	public static function coauthors_plus_available() {
 		return function_exists( 'get_coauthors' );
 	}
 
-	/**
-	 * Get configured automatic author source.
-	 *
-	 * @return string
-	 */
 	public static function get_author_source() {
 		$options = get_option( 'citekit_abc_settings', array() );
 		$source  = isset( $options['author_source'] ) ? sanitize_key( $options['author_source'] ) : 'automatic';

@@ -1,7 +1,4 @@
-/*!
- * Cite This Article — Upgrade screen: tier picker + Freemius checkout.
- * Product configuration is read from data attributes on the buy button.
- */
+
 ( function () {
 	'use strict';
 

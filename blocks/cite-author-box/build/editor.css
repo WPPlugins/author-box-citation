@@ -1,20 +1,9 @@
-/*!
- * Author Box with Citation — editor-only refinements
- *
- * The front-end stylesheet (citekit-abc-style) is loaded first, so the box
- * renders correctly in the editor. This file adds editor-only affordances:
- * clear input boundaries on hover/focus, refined placeholders, and an
- * editor hint styled to match the front-end design.
- */
 
-/* ---- Wrapper ---- */
+
 .ck-abc-editor-wrap .ck-abc {
 	cursor: default;
 }
 
-/* ---- Editable field affordances ----
-   Hover = ghost outline. Focus = solid outline. These make the three
-   RichText fields read as inputs without contradicting the front-end look. */
 .ck-abc-editor-wrap .ck-abc__name,
 .ck-abc-editor-wrap .ck-abc__tagline,
 .ck-abc-editor-wrap .ck-abc__description {
@@ -38,7 +27,6 @@
 	background: rgba(10, 10, 10, 0.025);
 }
 
-/* Placeholders — italic, muted, match editorial feel */
 .ck-abc-editor-wrap .ck-abc__name[data-rich-text-placeholder]::before,
 .ck-abc-editor-wrap .ck-abc__tagline[data-rich-text-placeholder]::before,
 .ck-abc-editor-wrap .ck-abc__description[data-rich-text-placeholder]::before {
@@ -47,10 +35,6 @@
 	color: #6b6b6b;
 }
 
-/* ---- Avatar in editor ----
-   The front-end CSS already sizes the avatar. We add a subtle "empty" state
-   so an unset avatar reads as a placeholder, not a broken image, and tighten
-   the fallback contrast so it's visible against the inset ring. */
 .ck-abc-editor-wrap .ck-abc__avatar {
 	background: #ededed;
 }
@@ -64,8 +48,6 @@
 }
 .ck-abc-editor-wrap .ck-abc__avatar img,
 .ck-abc-editor-wrap .ck-abc__avatar-img {
-	/* Belt-and-suspenders: if any theme injects looser image rules in the
-	   editor, hold the avatar to its container. */
 	width: 100% !important;
 	height: 100% !important;
 	max-width: 100%;
@@ -73,7 +55,6 @@
 	display: block;
 }
 
-/* ---- Cite toggle preview ---- */
 .ck-abc-editor-wrap .ck-abc__cite-toggle {
 	pointer-events: none;
 	opacity: 0.75;
@@ -82,8 +63,6 @@
 	display: none;
 }
 
-/* ---- Editor hint ----
-   Subtle, monochrome, signals "informational" without competing with the box. */
 .ck-abc-editor-wrap .ck-abc__editor-hint {
 	margin-top: 0.85rem;
 	padding: 0.55rem 0.75rem;
@@ -99,14 +78,11 @@
 	line-height: 1.5;
 }
 
-/* The editor hint should NOT show on the front-end (renderer omits it),
-   but if any theme injects it via filters we hide it explicitly. */
 :not(.ck-abc-editor-wrap) > .ck-abc .ck-abc__editor-hint,
 .ck-abc:not(.ck-abc-editor-wrap *) .ck-abc__editor-hint {
 	display: none;
 }
 
-/* ---- v1.3 author-image controls ---- */
 .ck-abc-editor-media-control {
 	margin-top: 14px;
 	display: grid;
@@ -153,7 +129,6 @@
 	font-size: 12px;
 }
 
-/* ---- v2.0 individual description overrides ---- */
 .ck-abc-editor-content-section {
 	margin-top: 16px;
 }

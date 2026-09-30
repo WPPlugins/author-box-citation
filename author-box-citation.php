@@ -4,7 +4,7 @@
  * Plugin Name:       Cite This Article – Author Box & Citation
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.3.1
+ * Version:           2.3.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -21,11 +21,9 @@ if ( function_exists( 'abc_fs' ) ) {
     abc_fs()->set_basename( false, __FILE__ );
 } else {
     if ( !function_exists( 'abc_fs' ) ) {
-        // Create a helper function for easy SDK access.
         function abc_fs() {
             global $abc_fs;
             if ( !isset( $abc_fs ) ) {
-                // Include Freemius SDK.
                 require_once dirname( __FILE__ ) . '/vendor/freemius/start.php';
                 $abc_fs = fs_dynamic_init( array(
                     'id'               => '37029',
@@ -34,15 +32,19 @@ if ( function_exists( 'abc_fs' ) ) {
                     'type'             => 'plugin',
                     'public_key'       => 'pk_6b491611549deca86e1410e0b9778',
                     'is_premium'       => false,
-                    'premium_suffix'   => '',
+                    'premium_suffix'   => 'Pro',
                     'has_addons'       => false,
                     'has_paid_plans'   => true,
                     'is_org_compliant' => true,
+                    'has_affiliation'  => 'selected',
                     'menu'             => array(
-                        'slug'       => 'cite-this-article-settings',
-                        'first-path' => 'admin.php?page=cite-this-article-settings',
-                        'support'    => false,
-                        'pricing'    => false,
+                        'first-path'  => 'tools.php?page=cite-this-article-settings',
+                        'contact'     => false,
+                        'support'     => false,
+                        'affiliation' => false,
+                        'parent'      => array(
+                            'slug' => 'tools.php',
+                        ),
                     ),
                     'is_live'          => true,
                 ) );
@@ -50,12 +52,14 @@ if ( function_exists( 'abc_fs' ) ) {
             return $abc_fs;
         }
 
-        // Init Freemius.
+        add_filter( 'fs_show_affiliate_program_notice_author-box-citation', '__return_false' );
+        add_filter( 'fs_show_trial_author-box-citation', '__return_false' );
+        add_filter( 'fs_show_customizer_upsell_author-box-citation', '__return_false' );
+        add_filter( 'fs_show_deactivation_feedback_form_author-box-citation', '__return_false' );
         abc_fs();
-        // Signal that SDK was initiated.
         do_action( 'abc_fs_loaded' );
     }
-    define( 'CITEKIT_ABC_VERSION', '2.3.1' );
+    define( 'CITEKIT_ABC_VERSION', '2.3.2' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -69,12 +73,10 @@ if ( function_exists( 'abc_fs' ) ) {
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-assets.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-exports.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-metadata.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-details.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-schema.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-author-archive.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-admin.php';
-    /**
-     * Boot the plugin.
-     */
     function citekit_abc_premium_bootstrap() {
         CITEKIT_ABC_Assets::init();
         CITEKIT_ABC_Shortcode::init();
@@ -82,6 +84,7 @@ if ( function_exists( 'abc_fs' ) ) {
         CITEKIT_ABC_Block::init();
         CITEKIT_ABC_Exports::init();
         CITEKIT_ABC_Citation_Metadata::init();
+        CITEKIT_ABC_Citation_Details::init();
         CITEKIT_ABC_Schema::init();
         CITEKIT_ABC_Author_Archive::init();
         if ( class_exists( 'CITEKIT_ABC_Placement' ) ) {
