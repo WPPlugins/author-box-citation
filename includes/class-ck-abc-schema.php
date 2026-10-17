@@ -164,6 +164,9 @@ class CITEKIT_ABC_Schema {
 		if ( preg_match_all( '/' . $regex . '/s', $content, $matches, PREG_SET_ORDER ) ) {
 			foreach ( $matches as $match ) {
 				$atts = shortcode_parse_atts( isset( $match[3] ) ? $match[3] : '' );
+				if ( is_array( $atts ) && ! empty( $atts['template'] ) ) {
+					continue; // A publisher-template citation describes another object, not this article.
+				}
 				if ( is_array( $atts ) && ! empty( $atts['author_type'] ) ) {
 					return sanitize_key( $atts['author_type'] );
 				}
@@ -175,6 +178,9 @@ class CITEKIT_ABC_Schema {
 	private static function author_type_from_blocks( array $blocks ) {
 		foreach ( $blocks as $block ) {
 			$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
+			if ( ! empty( $block['attrs']['template'] ) ) {
+				continue;
+			}
 			if ( in_array( $name, array( 'author-box-citation/cite-author-box', 'author-box-citation/cite-this-article' ), true )
 				&& ! empty( $block['attrs']['authorType'] ) && is_scalar( $block['attrs']['authorType'] ) ) {
 				return sanitize_key( (string) $block['attrs']['authorType'] );

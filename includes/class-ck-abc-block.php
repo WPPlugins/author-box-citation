@@ -120,6 +120,29 @@ class CITEKIT_ABC_Block {
 		$a = is_array( $attributes ) ? $attributes : array();
 		CITEKIT_ABC_Assets::mark_used();
 
+		$template = sanitize_text_field( self::str( $a, 'template' ) );
+		if ( '' !== $template ) {
+			$values = array();
+			if ( isset( $a['templateValues'] ) && is_array( $a['templateValues'] ) ) {
+				foreach ( $a['templateValues'] as $key => $value ) {
+					$key = CITEKIT_ABC_Citation_Templates::normalize_key( $key );
+					if ( '' !== $key && is_scalar( $value ) ) {
+						$values[ $key ] = (string) $value;
+					}
+				}
+			}
+			return CITEKIT_ABC_Citation_Templates::render_instance(
+				$template,
+				$values,
+				array(
+					'display' => sanitize_key( self::str( $a, 'display', 'panel' ) ),
+					'toggle'  => sanitize_key( self::str( $a, 'toggle', 'rule' ) ),
+					'label'   => sanitize_text_field( self::str( $a, 'label' ) ),
+					'post_id' => get_the_ID(),
+				)
+			);
+		}
+
 		$styles   = implode( '|', array_map( 'sanitize_key', self::scalars( $a, 'styles' ) ) );
 		$switcher = '' !== $styles ? ( ! empty( $a['styleSwitcher'] ) ? 'true' : 'false' ) : null;
 

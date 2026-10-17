@@ -4,7 +4,7 @@ Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.2
+Stable tag: 2.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,6 +15,8 @@ Author boxes for multiple and guest authors, plus article citations and citation
 [Documentation](https://citekit.com/docs/author-box-citation/) | [Live Demo](https://citekit.com/author-box-citation-for-wordpress/demo/) | [Shortcodes & Blocks Reference](https://citekit.com/wordpress-shortcode-reference-sheet/) | [Changelog](https://citekit.com/changelog/author-box-citation/) | [Support](https://citekit.com/support/)
 
 Cite This Article helps web publishers make their articles easier to identify, credit, cite and save. It adds author information, reader-facing article citations and citation-aware metadata directly to WordPress posts.
+
+Unlike traditional author-box plugins, Cite This Article combines author attribution with reader-facing article citations, citation metadata, and reference-manager exports.
 
 Use it for single-author, multi-author or guest-author publishing, or add the Cite This Article panel on its own when your site already has an author presentation.
 
@@ -80,6 +82,50 @@ Pages start out cited as the site, as an organization, with no date, because the
 * Citation-only mode for sites with an existing author box
 * Overrides for article authors, title, URL, publication date and publisher or site name
 * Gutenberg support
+
+== Publisher Citation Templates ==
+
+Premium lets you define your own citation formats for the things you publish that are not articles: photographs, datasets, archival records, museum objects, reports. A template has a name, a shortcode name (slug), the attributes an editor fills in, and the order they are written in. Editors choose the template in the Cite This Article block, or name it in the shortcode, and supply the values. Readers get the same citation panel and Copy button as an article citation.
+
+Templates are created by administrators under **Cite This Article → Citation Templates**. Start from a blank template or from one of the examples (photograph, dataset, organization article, archival document) and change it as you like.
+
+= Attributes =
+
+Each attribute has a label, a name used in the shortcode (such as `photo_title`), a type (text, date, URL or number), whether it is required, and an optional default value. Dates are entered as YYYY, YYYY-MM or YYYY-MM-DD and can be shown in several formats; a date with no day is never given one. Names that the shortcode already uses — such as `title`, `url`, `author`, `style` and `template` — are not allowed, so use something specific like `photo_title`. Once a template is saved, its attribute names cannot be renamed, because existing citations use them.
+
+= Citation parts =
+
+A template is one list of parts in the order the citation is written. Each attribute part has text before and after it, a sample value and a Required box; its type, default and other options are under **More**. That before-and-after text belongs to its part, so when an optional attribute is left empty its punctuation goes with it. Fixed text can be shown always, or only between parts that have values. Drag a part by its handle to move it, or use the arrow keys. The preview beside the list renders with the same code your readers see, and can be checked with only the required values filled in.
+
+= Shortcode examples =
+
+    [cite_this_article template="photo-citation" photo_title="Portrait of diplomatic rescuer George Mandel-Mantello" archive_number="45670" repository="Photo Archives" courtesy="Eric Saul" copyright_holder="United States Holocaust Memorial Museum"]
+
+    [cite_this_article template="dataset-citation" dataset_title="Population Dataset" creator="Research Institute" year="2026" version="2.1" doi="10.1234/example"]
+
+    [cite_this_article template="org-article" organization="World Health Organization" article_title="Global report on hygiene" publication="WHO Bulletin" pub_date="2024-05-07" article_url="https://who.example/report"]
+
+`display`, `toggle` and `label` work as they do for article citations. To put a double quote or square bracket inside a value, write `&quot;`, `&#91;` or `&#93;`. Values containing many quotes or brackets are easier to enter in the block.
+
+= In the block editor =
+
+Add the **Cite This Article** block and choose a template under **What this cites**. The block shows that template's attributes as fields, marks the required ones, and previews the citation as you type. Use as many blocks on a page as you need, for example one under each photograph.
+
+= What is being cited =
+
+`[cite_this_article]` on its own cites the article. A template citation cites the object you describe, so it never fills a missing value from the article's title, author or date. An attribute can take a value from the post only when its template says so (for example "When left empty, use this post's title").
+
+If a required value is missing, or the template does not exist, readers see nothing and people who can edit the post see a short note explaining why.
+
+Template citations are not added to the page's citation meta tags or author schema, which continue to describe the article. They offer formatted text and Copy only, with no BibTeX, RIS or CSL-JSON export, because publisher-defined attributes have no reliable mapping to those formats.
+
+A citation identifies a work and where it came from. It does not grant permission to reuse it. Credit and copyright lines you include in a template are shown as written.
+
+= Changing and deleting templates =
+
+Changing a template updates every citation that uses it; the values stored in your posts stay as they are. Renaming a template's slug keeps the old slug working. Before a template is deleted you are shown the posts, pages and reusable blocks that use it, and deleted templates can be restored from **Recently deleted**.
+
+If a Premium licence lapses, citations that are already published keep displaying. Creating and editing templates, and choosing them in the block, need an active licence.
 
 == Author Schema ==
 
@@ -153,6 +199,10 @@ Yes. Author schema is enabled by default for supported content types and can be 
 = Can the author box appear on author archive pages? =
 
 Yes. Turn on "Show the author profile in the author archive header" and each author's archive page opens with their profile, without the citation. Your theme keeps its own post list and layout.
+
+= Can I cite a photograph or dataset instead of the article? =
+
+Yes, with Premium's Publisher Citation Templates. Define the attributes and their order once, then add a citation under each photograph or dataset with the block or the shortcode.
 
 = Where can I find documentation? =
 

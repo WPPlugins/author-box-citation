@@ -107,27 +107,36 @@
 			? __( 'Automatic (organization)', 'author-box-citation' )
 			: __( 'Automatic', 'author-box-citation' );
 
+		// Each control sits in its own wrapper so spacing does not depend on
+		// Gutenberg's internal markup, which changes between WordPress versions.
+		function field( key, control ) {
+			return el( 'div', { key: key, className: 'citekit-abc-citation-details__field' }, control );
+		}
+
 		return el(
 			Panel,
 			{
 				name: 'citekit-abc-citation-details',
-				title: __( 'Citation details', 'author-box-citation' ),
+				title: __( 'Cite This Article – Citation details', 'author-box-citation' ),
 				className: 'citekit-abc-citation-details'
 			},
 			el(
 				'p',
-				{ className: 'components-base-control__help', style: { marginTop: 0 } },
-				__( 'How this page is cited. Leave a field empty to use what the site already knows.', 'author-box-citation' )
+				{ className: 'citekit-abc-citation-details__intro' },
+				__( 'How Cite This Article cites this page. Leave a field empty to use what the site already knows.', 'author-box-citation' )
 			),
-			el( TextareaControl, {
+			field( 'author', el( TextareaControl, {
+				__nextHasNoMarginBottom: true,
 				label: __( 'Author(s)', 'author-box-citation' ),
 				help: __( 'One per line, or separated by |. Leave empty to use the post’s own author.', 'author-box-citation' ),
 				rows: 2,
 				value: author,
 				placeholder: cfg.isPage ? ( cfg.siteName || '' ) : '',
 				onChange: function ( next ) { set( 'author', next ); }
-			} ),
-			el( SelectControl, {
+			} ) ),
+			field( 'author_type', el( SelectControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Author type', 'author-box-citation' ),
 				help: __( 'Organizations are cited whole, never inverted or shortened to initials.', 'author-box-citation' ),
 				value: authorType,
@@ -137,32 +146,47 @@
 					{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' }
 				],
 				onChange: function ( next ) { set( 'author_type', next ); }
-			} ),
-			el( TextControl, {
+			} ) ),
+			field( 'title', el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Title', 'author-box-citation' ),
 				value: title,
 				placeholder: __( 'The page title', 'author-box-citation' ),
 				onChange: function ( next ) { set( 'title', next ); }
-			} ),
-			el( ToggleControl, {
-				label: __( 'No date', 'author-box-citation' ),
-				help: __( 'Cite as n.d., for a page that carries no publication date.', 'author-box-citation' ),
-				checked: noDate,
-				onChange: function ( next ) { set( 'no_date', next ? '1' : '0' ); }
-			} ),
-			noDate ? null : el( TextControl, {
+			} ) ),
+			el(
+				'div',
+				{ key: 'no_date', className: 'citekit-abc-citation-details__field citekit-abc-citation-details__toggle' },
+				el( ToggleControl, {
+					__nextHasNoMarginBottom: true,
+					label: __( 'No date', 'author-box-citation' ),
+					checked: noDate,
+					onChange: function ( next ) { set( 'no_date', next ? '1' : '0' ); }
+				} ),
+				el(
+					'p',
+					{ className: 'citekit-abc-citation-details__help' },
+					__( 'Cite as n.d., for a page that carries no publication date.', 'author-box-citation' )
+				)
+			),
+			noDate ? null : field( 'published', el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Published', 'author-box-citation' ),
 				help: __( 'YYYY-MM-DD, or a year on its own. Empty uses the publication date.', 'author-box-citation' ),
 				value: published,
 				placeholder: 'YYYY-MM-DD',
 				onChange: function ( next ) { set( 'published', next ); }
-			} ),
-			el( TextControl, {
+			} ) ),
+			field( 'site', el( TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
 				label: __( 'Site name', 'author-box-citation' ),
 				value: site,
 				placeholder: cfg.siteName || '',
 				onChange: function ( next ) { set( 'site', next ); }
-			} ),
+			} ) ),
 			previewText ? el(
 				'div',
 				{ className: 'citekit-abc-citation-details__preview' },

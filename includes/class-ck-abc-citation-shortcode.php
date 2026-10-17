@@ -14,6 +14,10 @@ class CITEKIT_ABC_Citation_Shortcode {
 	}
 
 	public static function render( $atts = array(), $content = null, $tag = '' ) {
+		if ( is_array( $atts ) && isset( $atts['template'] ) && is_scalar( $atts['template'] ) && '' !== trim( (string) $atts['template'] ) ) {
+			return self::render_template( $atts );
+		}
+
 		$defaults = array(
 			'post_id' => '',
 			'authors' => '',
@@ -60,6 +64,31 @@ class CITEKIT_ABC_Citation_Shortcode {
 				'url'     => (string) $atts['url'],
 				'published' => (string) $atts['published'],
 				'site'    => $site,
+			)
+		);
+	}
+
+	/**
+	 * [cite_this_article template="slug" key="value" …] — a publisher template
+	 * citation. Values come only from the attributes the template declares; the
+	 * surrounding article's metadata is never used unless a field is explicitly
+	 * set to inherit from the post.
+	 */
+	private static function render_template( array $atts ) {
+		$ref      = (string) $atts['template'];
+		$template = CITEKIT_ABC_Citation_Templates::find( $ref );
+		$values   = null !== $template ? CITEKIT_ABC_Citation_Templates::values_from_atts( $template, $atts ) : array();
+
+		CITEKIT_ABC_Assets::mark_used();
+
+		return CITEKIT_ABC_Citation_Templates::render_instance(
+			$ref,
+			$values,
+			array(
+				'display' => isset( $atts['display'] ) ? strtolower( trim( (string) $atts['display'] ) ) : 'panel',
+				'toggle'  => isset( $atts['toggle'] ) ? strtolower( trim( (string) $atts['toggle'] ) ) : '',
+				'label'   => isset( $atts['label'] ) ? (string) $atts['label'] : '',
+				'post_id' => get_the_ID(),
 			)
 		);
 	}

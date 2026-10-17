@@ -4,7 +4,7 @@
  * Plugin Name:       Cite This Article – Author Box & Citation
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.3.2
+ * Version:           2.3.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -59,13 +59,14 @@ if ( function_exists( 'abc_fs' ) ) {
         abc_fs();
         do_action( 'abc_fs_loaded' );
     }
-    define( 'CITEKIT_ABC_VERSION', '2.3.2' );
+    define( 'CITEKIT_ABC_VERSION', '2.3.3' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-authors.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-styles.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-templates.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-renderer.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-shortcode.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-shortcode.php';
@@ -89,6 +90,9 @@ if ( function_exists( 'abc_fs' ) ) {
         CITEKIT_ABC_Author_Archive::init();
         if ( class_exists( 'CITEKIT_ABC_Placement' ) ) {
             CITEKIT_ABC_Placement::init();
+        }
+        if ( class_exists( 'CITEKIT_ABC_Template_Builder' ) ) {
+            CITEKIT_ABC_Template_Builder::init();
         }
         CITEKIT_ABC_Admin::init();
     }

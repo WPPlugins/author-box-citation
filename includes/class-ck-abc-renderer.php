@@ -92,6 +92,79 @@ class CITEKIT_ABC_Renderer {
 		);
 	}
 
+	/**
+	 * Publisher-template citations: the text is already formatted, and the
+	 * cited object is not the article, so there is no style switcher, no
+	 * article export links and no "reformat" link built from article data.
+	 */
+	public static function render_custom_citation( $text, array $args = array() ) {
+		$args = wp_parse_args(
+			$args,
+			array(
+				'display'  => 'panel',
+				'toggle'   => '',
+				'label'    => '',
+				'template' => '',
+			)
+		);
+
+		$text = (string) $text;
+		if ( '' === trim( $text ) ) {
+			return '';
+		}
+
+		$display  = in_array( $args['display'], array( 'panel', 'text' ), true ) ? $args['display'] : 'panel';
+		$template = sanitize_title( (string) $args['template'] );
+
+		if ( 'text' === $display ) {
+			$html = sprintf(
+				'<div class="ck-abc ck-abc--citation-only ck-abc--citation-text ck-abc--template" data-ck-template="%1$s"><p class="ck-abc__citation-text">%2$s</p></div>',
+				esc_attr( $template ),
+				esc_html( $text )
+			);
+			return self::neutralize_shortcodes( $html );
+		}
+
+		$options   = get_option( 'citekit_abc_settings', array() );
+		$toggle    = in_array( $args['toggle'], self::TOGGLES, true ) ? $args['toggle'] : 'rule';
+		$link_mode = self::resolve_link_mode( is_array( $options ) ? $options : array() );
+		if ( 'reformat' === $link_mode ) {
+			$link_mode = 'logo';
+		}
+
+		$panel_id = 'ck-abc-panel-' . wp_unique_id();
+		$controls = self::render_citation_controls(
+			$panel_id,
+			array(),
+			'',
+			0,
+			array(),
+			$link_mode,
+			array(),
+			sanitize_text_field( (string) $args['label'] ),
+			array(),
+			false,
+			$toggle,
+			array( 'template' => $text )
+		);
+
+		$html = sprintf(
+			'<div class="ck-abc ck-abc--citation-only ck-abc--template" data-ck-template="%1$s"><div class="ck-abc__citation-area">%2$s</div></div>',
+			esc_attr( $template ),
+			$controls
+		);
+		return self::neutralize_shortcodes( $html );
+	}
+
+	/**
+	 * Block output is rendered before do_shortcode runs on the_content, so any
+	 * square brackets in publisher text or supplied values are encoded to keep
+	 * them from being executed as shortcodes.
+	 */
+	private static function neutralize_shortcodes( $html ) {
+		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), (string) $html );
+	}
+
 	public static function render_archive_header( array $args = array() ) {
 		$args = wp_parse_args(
 			$args,
@@ -394,13 +467,19 @@ class CITEKIT_ABC_Renderer {
 		return (string) ob_get_clean();
 	}
 
-	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'logo', $export_formats = array(), $toggle_label = '', $styles = array(), $show_switcher = false, $toggle = 'rule' ) {
+	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'logo', $export_formats = array(), $toggle_label = '', $styles = array(), $show_switcher = false, $toggle = 'rule', $preformatted = null ) {
 		$toggle_label = '' !== trim( (string) $toggle_label )
 			? (string) $toggle_label
 			: __( 'Cite this article', 'author-box-citation' );
 
-		$styles = ! empty( $styles ) ? CITEKIT_ABC_Styles::normalize_list( $styles ) : array( CITEKIT_ABC_Styles::DEFAULT_STYLE );
-		$formatted = CITEKIT_ABC_Styles::format_all( $styles, $citation );
+		if ( is_array( $preformatted ) && ! empty( $preformatted ) ) {
+			// Text already produced by another formatter (publisher templates).
+			$formatted = array_map( 'strval', $preformatted );
+			$styles    = array_keys( $formatted );
+		} else {
+			$styles    = ! empty( $styles ) ? CITEKIT_ABC_Styles::normalize_list( $styles ) : array( CITEKIT_ABC_Styles::DEFAULT_STYLE );
+			$formatted = CITEKIT_ABC_Styles::format_all( $styles, $citation );
+		}
 		$active    = $styles[0];
 		$show_switcher = $show_switcher && count( $styles ) > 1;
 		$toggle    = in_array( $toggle, self::TOGGLES, true ) ? $toggle : 'rule';

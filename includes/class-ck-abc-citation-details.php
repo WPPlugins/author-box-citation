@@ -23,6 +23,7 @@ class CITEKIT_ABC_Citation_Details {
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'enqueue_panel' ) );
 
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_classic' ) );
 		add_action( 'save_post', array( __CLASS__, 'save_meta_box' ), 10, 2 );
 	}
 
@@ -181,11 +182,69 @@ class CITEKIT_ABC_Citation_Details {
 
 		wp_register_style( 'citekit-abc-citation-details', false, array(), CITEKIT_ABC_Assets::version( 'assets/citation-details-panel.js' ) );
 		wp_enqueue_style( 'citekit-abc-citation-details' );
+		wp_add_inline_style( 'citekit-abc-citation-details', self::panel_css() );
+	}
+
+	private static function panel_css() {
+		return '.citekit-abc-citation-details__intro{margin:0 0 16px;font-size:13px;line-height:1.5;color:#1e1e1e}
+.citekit-abc-citation-details__field{margin:0 0 16px}
+.citekit-abc-citation-details__field .components-base-control{margin-bottom:0}
+.citekit-abc-citation-details__field .components-base-control__help{margin:6px 0 0}
+.citekit-abc-citation-details__toggle .components-toggle-control .components-flex{align-items:center;gap:8px}
+.citekit-abc-citation-details .citekit-abc-citation-details__toggle p.citekit-abc-citation-details__help{margin:0;padding-top:8px;font-size:12px;line-height:1.5;color:#3c434a}
+.citekit-abc-citation-details__preview{margin:4px 0 0;padding:10px 12px;border:1px solid #dcdcde;background:#f6f7f7}
+.citekit-abc-citation-details__preview-label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#3c434a;margin-bottom:6px}
+.citekit-abc-citation-details__preview p{margin:0;font-size:12.5px;line-height:1.6;color:#1e1e1e;overflow-wrap:anywhere}';
+	}
+
+	/**
+	 * Classic editor: the meta box gets the same live preview as the block
+	 * editor panel, from the same endpoint.
+	 */
+	public static function enqueue_classic( $hook_suffix ) {
+		if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ( method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) ) {
+			return;
+		}
+		$post = get_post();
+		if ( ! $post || ! self::supports( $post->ID ) || ! current_user_can( 'edit_post', $post->ID ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'citekit-abc-citation-details-classic',
+			CITEKIT_ABC_PLUGIN_URL . 'assets/citation-details-classic.js',
+			array(),
+			CITEKIT_ABC_Assets::version( 'assets/citation-details-classic.js' ),
+			true
+		);
+		wp_localize_script(
+			'citekit-abc-citation-details-classic',
+			'CITEKIT_ABC_DETAILS_CLASSIC',
+			array(
+				'endpoint' => esc_url_raw( rest_url( 'cite-this-article/v1/citation-preview/' . $post->ID ) ),
+				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				'preview'  => __( 'Preview', 'author-box-citation' ),
+			)
+		);
+
+		wp_register_style( 'citekit-abc-citation-details-classic', false, array(), CITEKIT_ABC_Assets::version( 'assets/citation-details-classic.js' ) );
+		wp_enqueue_style( 'citekit-abc-citation-details-classic' );
 		wp_add_inline_style(
-			'citekit-abc-citation-details',
-			'.citekit-abc-citation-details__preview{margin-top:8px;padding:10px 12px;border:1px solid #e0e0e0;border-radius:3px;background:#f6f7f7}
-.citekit-abc-citation-details__preview-label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#646970;margin-bottom:6px}
-.citekit-abc-citation-details__preview p{margin:0;font-size:12px;line-height:1.6;color:#1e1e1e;overflow-wrap:anywhere}'
+			'citekit-abc-citation-details-classic',
+			'#citekit-abc-citation-details .ck-abc-cd__intro{margin:4px 0 14px;font-size:13px;line-height:1.5;color:#1d2327}
+#citekit-abc-citation-details .ck-abc-cd__field{margin:0 0 14px}
+#citekit-abc-citation-details .ck-abc-cd__field>label{display:block;font-weight:600;margin-bottom:4px;color:#1d2327}
+#citekit-abc-citation-details .ck-abc-cd__help{display:block;margin-top:5px;font-size:12px;line-height:1.5;color:#3c434a}
+#citekit-abc-citation-details .ck-abc-cd__check{display:flex;align-items:center;gap:6px;font-weight:600;color:#1d2327}
+#citekit-abc-citation-details .ck-abc-cd__check input{margin:0}
+#citekit-abc-citation-details .ck-abc-cd__preview{margin:4px 0 2px;padding:10px 12px;border:1px solid #dcdcde;background:#f6f7f7}
+#citekit-abc-citation-details .ck-abc-cd__preview[hidden]{display:none}
+#citekit-abc-citation-details .ck-abc-cd__preview-label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#3c434a;margin-bottom:6px}
+#citekit-abc-citation-details .ck-abc-cd__preview p{margin:0;font-size:12.5px;line-height:1.6;color:#1d2327;overflow-wrap:anywhere}'
 		);
 	}
 
@@ -255,7 +314,7 @@ class CITEKIT_ABC_Citation_Details {
 		foreach ( self::supported_post_types() as $post_type ) {
 			add_meta_box(
 				'citekit-abc-citation-details',
-				__( 'Citation details', 'author-box-citation' ),
+				__( 'Cite This Article – Citation details', 'author-box-citation' ),
 				array( __CLASS__, 'render_meta_box' ),
 				$post_type,
 				'side',
@@ -277,18 +336,18 @@ class CITEKIT_ABC_Citation_Details {
 
 		wp_nonce_field( self::NONCE, self::NONCE );
 		?>
-		<p class="description" style="margin-top:0">
-			<?php esc_html_e( 'How this page is cited. Leave a field empty to use what the site already knows.', 'author-box-citation' ); ?>
+		<p class="ck-abc-cd__intro">
+			<?php esc_html_e( 'How Cite This Article cites this page. Leave a field empty to use what the site already knows.', 'author-box-citation' ); ?>
 		</p>
 
-		<p>
-			<label for="citekit-abc-cite-author"><strong><?php esc_html_e( 'Author(s)', 'author-box-citation' ); ?></strong></label><br>
+		<div class="ck-abc-cd__field">
+			<label for="citekit-abc-cite-author"><?php esc_html_e( 'Author(s)', 'author-box-citation' ); ?></label>
 			<textarea id="citekit-abc-cite-author" name="citekit_abc_cite[author]" rows="2" class="widefat" placeholder="<?php echo esc_attr( isset( $default['author_source'] ) ? $site : '' ); ?>"><?php echo esc_textarea( $field( 'author' ) ); ?></textarea>
-			<span class="description"><?php esc_html_e( 'One per line, or separated by |.', 'author-box-citation' ); ?></span>
-		</p>
+			<span class="ck-abc-cd__help"><?php esc_html_e( 'One per line, or separated by |. Leave empty to use the post’s own author.', 'author-box-citation' ); ?></span>
+		</div>
 
-		<p>
-			<label for="citekit-abc-cite-author-type"><strong><?php esc_html_e( 'Author type', 'author-box-citation' ); ?></strong></label><br>
+		<div class="ck-abc-cd__field">
+			<label for="citekit-abc-cite-author-type"><?php esc_html_e( 'Author type', 'author-box-citation' ); ?></label>
 			<?php
 			$type    = $field( 'author_type' );
 			$is_org  = isset( $default['author_source'] ) && 'site' === $default['author_source'];
@@ -305,27 +364,34 @@ class CITEKIT_ABC_Citation_Details {
 					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $type, $value ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
-		</p>
+			<span class="ck-abc-cd__help"><?php esc_html_e( 'Organizations are cited whole, never inverted or shortened to initials.', 'author-box-citation' ); ?></span>
+		</div>
 
-		<p>
-			<label for="citekit-abc-cite-title"><strong><?php esc_html_e( 'Title', 'author-box-citation' ); ?></strong></label><br>
+		<div class="ck-abc-cd__field">
+			<label for="citekit-abc-cite-title"><?php esc_html_e( 'Title', 'author-box-citation' ); ?></label>
 			<input type="text" id="citekit-abc-cite-title" name="citekit_abc_cite[title]" class="widefat" value="<?php echo esc_attr( $field( 'title' ) ); ?>" placeholder="<?php echo esc_attr( wp_strip_all_tags( get_the_title( $post->ID ) ) ); ?>">
-		</p>
+		</div>
 
-		<p>
-			<label><input type="checkbox" name="citekit_abc_cite[no_date]" value="1" <?php checked( $no_date ); ?>> <strong><?php esc_html_e( 'No date', 'author-box-citation' ); ?></strong></label><br>
-			<span class="description"><?php esc_html_e( 'Cite as n.d., for a page that carries no publication date.', 'author-box-citation' ); ?></span>
-		</p>
+		<div class="ck-abc-cd__field">
+			<label class="ck-abc-cd__check"><input type="checkbox" id="citekit-abc-cite-no-date" name="citekit_abc_cite[no_date]" value="1" <?php checked( $no_date ); ?>> <?php esc_html_e( 'No date', 'author-box-citation' ); ?></label>
+			<span class="ck-abc-cd__help"><?php esc_html_e( 'Cite as n.d., for a page that carries no publication date.', 'author-box-citation' ); ?></span>
+		</div>
 
-		<p>
-			<label for="citekit-abc-cite-published"><strong><?php esc_html_e( 'Published', 'author-box-citation' ); ?></strong></label><br>
-			<input type="text" id="citekit-abc-cite-published" name="citekit_abc_cite[published]" class="widefat" value="<?php echo esc_attr( $field( 'published' ) ); ?>" placeholder="YYYY-MM-DD <?php esc_attr_e( 'or', 'author-box-citation' ); ?> YYYY">
-		</p>
+		<div class="ck-abc-cd__field" id="citekit-abc-cite-published-field"<?php echo $no_date ? ' hidden' : ''; ?>>
+			<label for="citekit-abc-cite-published"><?php esc_html_e( 'Published', 'author-box-citation' ); ?></label>
+			<input type="text" id="citekit-abc-cite-published" name="citekit_abc_cite[published]" class="widefat" value="<?php echo esc_attr( $field( 'published' ) ); ?>" placeholder="YYYY-MM-DD">
+			<span class="ck-abc-cd__help"><?php esc_html_e( 'YYYY-MM-DD, or a year on its own. Empty uses the publication date.', 'author-box-citation' ); ?></span>
+		</div>
 
-		<p>
-			<label for="citekit-abc-cite-site"><strong><?php esc_html_e( 'Site name', 'author-box-citation' ); ?></strong></label><br>
+		<div class="ck-abc-cd__field">
+			<label for="citekit-abc-cite-site"><?php esc_html_e( 'Site name', 'author-box-citation' ); ?></label>
 			<input type="text" id="citekit-abc-cite-site" name="citekit_abc_cite[site]" class="widefat" value="<?php echo esc_attr( $field( 'site' ) ); ?>" placeholder="<?php echo esc_attr( $site ); ?>">
-		</p>
+		</div>
+
+		<div class="ck-abc-cd__preview" id="citekit-abc-cite-preview" aria-live="polite" hidden>
+			<span class="ck-abc-cd__preview-label"></span>
+			<p></p>
+		</div>
 		<?php
 	}
 

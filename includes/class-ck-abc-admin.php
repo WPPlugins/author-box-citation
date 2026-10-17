@@ -381,35 +381,11 @@ class CITEKIT_ABC_Admin {
 		    </div>
 
 		    <div class="band-side">
-		      <h2>Choose your licence</h2>
-		      <p class="side-sub">Billed yearly &middot; updates and support included</p>
+		      <h2>Premium</h2>
+		      <div class="price-one"><b>$79</b><i>/ year</i></div>
+		      <p class="side-sub">One site &middot; billed yearly &middot; updates and support included</p>
 
-		      <div class="tiers">
-		        <div class="tier is-on">
-		          <span class="radio"></span>
-		          <div><div class="tier-name">Single site</div><div class="tier-note">One production install</div></div>
-		          <div class="tier-price">$49</div>
-		        </div>
-		        <div class="tier">
-		          <span class="radio"></span>
-		          <div><div class="tier-name">5 sites <span class="pop">Popular</span></div><div class="tier-note">Freelancers &amp; studios</div></div>
-		          <div class="tier-price">$99</div>
-		        </div>
-		        <div class="tier">
-		          <span class="radio"></span>
-		          <div><div class="tier-name">20 sites</div><div class="tier-note">Agencies &amp; publishers</div></div>
-		          <div class="tier-price">$279</div>
-		        </div>
-		        <div class="tier">
-		          <span class="radio"></span>
-		          <div><div class="tier-name">100 sites</div><div class="tier-note">Networks &amp; large agencies</div></div>
-		          <div class="tier-price">$529</div>
-		        </div>
-		      </div>
-
-		      <div class="total"><span>Total</span><b>$49<i>&nbsp;/ year</i></b></div>
-
-		      <button class="buy" id="ck-up-buy" type="button" data-product-id="37029" data-plan-id="61439" data-public-key="pk_6b491611549deca86e1410e0b9778">Get Premium
+		      <button class="buy" id="ck-up-buy" type="button" data-product-id="37029" data-plan-id="61439" data-public-key="pk_6b491611549deca86e1410e0b9778" data-licenses="1" data-name="<?php echo esc_attr__( 'Cite This Article – Author Box & Citation', 'author-box-citation' ); ?>">Get Premium
 		        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 		      </button>
 		      <p class="fine">14-day money-back guarantee &middot; secure checkout via Freemius</p>
@@ -446,6 +422,12 @@ class CITEKIT_ABC_Admin {
 		      <div class="feat">
 		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="9" height="9" rx="1.6"/><path d="M8 6V4.6A1.6 1.6 0 019.6 3H16a1 1 0 011 1v6.4A1.6 1.6 0 0115.4 12H14"/></svg>Duplicate protection</h3>
 		        <p>When a theme or another plugin already prints a box, Cite This Article stands down instead of stacking a second one.</p>
+		      </div>
+
+		      <div class="feat">
+		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.8" width="14" height="14.4" rx="1.6"/><path d="M6.5 7h7M6.5 10h4.5M6.5 13h6"/></svg>Publisher citation templates</h3>
+		        <p>Define your own citation formats for photographs, datasets, archival records and anything else you publish, each with its own attributes and order.</p>
+		        <div class="feat-tags"><span>photo_title</span><span>archive_number</span><span>courtesy</span></div>
 		      </div>
 
 		      <div class="feat">

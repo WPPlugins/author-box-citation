@@ -615,3 +615,19 @@ a.ck-abc__panel-label--link:focus-visible {
 	width: 100%;
 	max-width: 100%;
 }
+
+/* Publisher citation templates: notes shown only to people who can edit the post. */
+.ck-abc-template-note {
+	margin: 0.5em 0 1em !important;
+	padding: 0.5em 0.75em !important;
+	border: 1px solid #c9a227 !important;
+	background: #fffbea !important;
+	color: #4a3b00 !important;
+	font-size: 14px !important;
+	line-height: 1.45 !important;
+}
+.ck-abc-template-note--error {
+	border-color: #b3261e !important;
+	background: #fdf1f0 !important;
+	color: #6b1712 !important;
+}

@@ -1,30 +1,11 @@
-
 ( function () {
 	'use strict';
 
 	function init() {
-		var tiers = [].slice.call( document.querySelectorAll( '#ck-up-tiers .tier' ) );
-		var amount = document.getElementById( 'ck-up-amt' );
 		var buy = document.getElementById( 'ck-up-buy' );
-		if ( ! tiers.length || ! amount || ! buy ) {
+		if ( ! buy ) {
 			return;
 		}
-
-		var current = tiers[ 0 ];
-
-		function pick( tier ) {
-			current = tier;
-			tiers.forEach( function ( t ) {
-				t.setAttribute( 'aria-checked', t === tier ? 'true' : 'false' );
-			} );
-			amount.textContent = '$' + tier.getAttribute( 'data-price' );
-		}
-
-		tiers.forEach( function ( tier ) {
-			tier.addEventListener( 'click', function () {
-				pick( tier );
-			} );
-		} );
 
 		buy.addEventListener( 'click', function ( event ) {
 			event.preventDefault();
@@ -38,7 +19,7 @@
 			} ).open( {
 				name: buy.getAttribute( 'data-name' ),
 				billing_cycle: 'annual',
-				licenses: current.getAttribute( 'data-licenses' ),
+				licenses: buy.getAttribute( 'data-licenses' ) || '1',
 				purchaseCompleted: function () {
 					window.location.reload();
 				}

@@ -17,6 +17,7 @@
 	var ToggleControl = wp.components.ToggleControl;
 	var CheckboxControl = wp.components.CheckboxControl;
 	var Notice = wp.components.Notice;
+	var TextareaControl = wp.components.TextareaControl;
 	var ServerSideRender = wp.serverSideRender;
 	var __ = wp.i18n ? wp.i18n.__ : function ( s ) { return s; };
 
@@ -27,6 +28,51 @@
 		{ key: 'chicago', label: __( 'Chicago', 'author-box-citation' ) },
 		{ key: 'harvard', label: __( 'Harvard', 'author-box-citation' ) }
 	];
+
+	var TEMPLATE_DATA = ( window.CITEKIT_ABC_TEMPLATES && typeof window.CITEKIT_ABC_TEMPLATES === 'object' ) ? window.CITEKIT_ABC_TEMPLATES : null;
+	var TEMPLATES = TEMPLATE_DATA && Array.isArray( TEMPLATE_DATA.templates ) ? TEMPLATE_DATA.templates : [];
+
+	var INHERIT_HELP = {
+		post_title: __( 'Left empty, this post’s title is used.', 'author-box-citation' ),
+		post_url: __( 'Left empty, this post’s URL is used.', 'author-box-citation' ),
+		post_date: __( 'Left empty, this post’s publication date is used.', 'author-box-citation' ),
+		post_year: __( 'Left empty, this post’s publication year is used.', 'author-box-citation' ),
+		post_authors: __( 'Left empty, this post’s authors are used.', 'author-box-citation' ),
+		site_name: __( 'Left empty, the site name is used.', 'author-box-citation' )
+	};
+
+	function findTemplate( ref ) {
+		if ( ! ref ) { return null; }
+		for ( var i = 0; i < TEMPLATES.length; i++ ) {
+			if ( TEMPLATES[ i ].id === ref || TEMPLATES[ i ].slug === ref ) { return TEMPLATES[ i ]; }
+		}
+		return null;
+	}
+
+	function fieldControl( field, values, onChange ) {
+		var value = values && typeof values[ field.key ] === 'string' ? values[ field.key ] : '';
+		var help = [];
+		if ( field.help ) { help.push( field.help ); }
+		if ( field.inherit && INHERIT_HELP[ field.inherit ] ) { help.push( INHERIT_HELP[ field.inherit ] ); }
+		if ( field.default ) { help.push( __( 'Default:', 'author-box-citation' ) + ' ' + field.default ); }
+		if ( field.type === 'date' ) { help.push( __( 'YYYY, YYYY-MM or YYYY-MM-DD', 'author-box-citation' ) ); }
+
+		var props = {
+			key: field.key,
+			label: field.label + ( field.required ? ' *' : '' ),
+			value: value,
+			help: help.join( ' ' ),
+			onChange: function ( next ) { onChange( field.key, next ); }
+		};
+		if ( field.type === 'url' ) { props.type = 'url'; }
+		if ( field.type === 'number' ) { props.inputMode = 'decimal'; }
+		if ( field.type === 'date' ) { props.placeholder = 'YYYY-MM-DD'; }
+
+		if ( TextareaControl && field.type === 'text' && value.length > 80 ) {
+			return el( TextareaControl, props );
+		}
+		return el( TextControl, props );
+	}
 
 	function toggleStyle( current, key ) {
 		var next = ( current || [] ).slice();
@@ -46,6 +92,69 @@
 			var blockProps = useBlockProps( { className: 'ck-abc-cite-editor-wrap' } );
 			var styles = a.styles || [];
 			var switcherAvailable = styles.length > 1;
+			var usingTemplate = !! a.template;
+			var template = findTemplate( a.template );
+			var values = ( a.templateValues && typeof a.templateValues === 'object' ) ? a.templateValues : {};
+
+			var citePanel = null;
+			var templateNotice = null;
+
+			if ( TEMPLATE_DATA && TEMPLATE_DATA.unlocked ) {
+				var options = [ { label: __( 'This article', 'author-box-citation' ), value: '' } ];
+				TEMPLATES.forEach( function ( t ) { options.push( { label: t.name, value: t.id } ); } );
+				if ( usingTemplate && ! template ) {
+					options.push( { label: __( 'Deleted template', 'author-box-citation' ) + ' (' + ( a.templateSlug || a.template ) + ')', value: a.template } );
+				}
+
+				var children = [
+					el( SelectControl, {
+						key: 'which',
+						label: __( 'What this cites', 'author-box-citation' ),
+						value: a.template || '',
+						options: options,
+						help: usingTemplate
+							? __( 'Cites the object described below, not this article.', 'author-box-citation' )
+							: ( TEMPLATES.length ? __( 'Choose a publisher template to cite a photograph, dataset or other object.', 'author-box-citation' ) : __( 'No publisher templates yet.', 'author-box-citation' ) ),
+						onChange: function ( next ) {
+							var t = findTemplate( next );
+							var kept = {};
+							if ( t ) {
+								t.fields.forEach( function ( f ) {
+									if ( typeof values[ f.key ] === 'string' ) { kept[ f.key ] = values[ f.key ]; }
+								} );
+							}
+							set( { template: next, templateSlug: t ? t.slug : '', templateValues: kept } );
+						}
+					} )
+				];
+				if ( template ) {
+					if ( template.description ) {
+						children.push( el( 'p', { key: 'desc', style: { fontSize: '13px', margin: '0 0 12px' } }, template.description ) );
+					}
+					template.fields.forEach( function ( field ) {
+						children.push( fieldControl( field, values, function ( key, next ) {
+							var copy = {};
+							Object.keys( values ).forEach( function ( k ) { copy[ k ] = values[ k ]; } );
+							if ( next === '' ) { delete copy[ key ]; } else { copy[ key ] = next; }
+							set( { templateValues: copy, templateSlug: template.slug } );
+						} ) );
+					} );
+				}
+				if ( TEMPLATE_DATA.manageUrl ) {
+					children.push( el( 'p', { key: 'manage', style: { fontSize: '13px', margin: '8px 0 0' } },
+						el( 'a', { href: TEMPLATE_DATA.manageUrl, target: '_blank', rel: 'noopener noreferrer' }, __( 'Manage citation templates', 'author-box-citation' ) )
+					) );
+				}
+				citePanel = el( PanelBody, { title: __( 'Citation', 'author-box-citation' ), initialOpen: true }, children );
+
+				if ( usingTemplate && ! template ) {
+					templateNotice = el( Notice, { status: 'warning', isDismissible: false },
+						__( 'The citation template used here has been deleted. Readers see nothing until you choose another template or restore it.', 'author-box-citation' ) );
+				}
+			} else if ( usingTemplate ) {
+				templateNotice = el( Notice, { status: 'info', isDismissible: false },
+					__( 'This block uses a publisher citation template. Its values are kept, and editing them needs Cite This Article Premium.', 'author-box-citation' ) );
+			}
 
 			var stylePanel = el(
 				PanelBody,
@@ -112,10 +221,10 @@
 					: el( TextControl, {
 						label: __( 'Toggle label', 'author-box-citation' ),
 						value: a.label,
-						placeholder: __( 'Cite this article', 'author-box-citation' ),
+						placeholder: usingTemplate ? ( template && template.label ? template.label : __( 'Citation', 'author-box-citation' ) ) : __( 'Cite this article', 'author-box-citation' ),
 						onChange: function ( value ) { set( { label: value } ); }
 					} ),
-				'text' === a.display
+				'text' === a.display || usingTemplate
 					? null
 					: el( ToggleControl, {
 						label: __( 'Hide export links', 'author-box-citation' ),
@@ -187,10 +296,11 @@
 			return el(
 				Fragment,
 				null,
-				el( InspectorControls, null, appearancePanel, stylePanel, sourcePanel ),
+				el( InspectorControls, null, citePanel, appearancePanel, usingTemplate ? null : stylePanel, usingTemplate ? null : sourcePanel ),
 				el(
 					'div',
 					blockProps,
+					templateNotice,
 					'text' === a.display && a.styleSwitcher
 						? el(
 							Notice,

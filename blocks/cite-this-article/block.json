@@ -26,7 +26,10 @@
 		"citationTitle": {"type": "string", "default": ""},
 		"citationUrl": {"type": "string", "default": ""},
 		"published": {"type": "string", "default": ""},
-		"site": {"type": "string", "default": ""}
+		"site": {"type": "string", "default": ""},
+		"template": {"type": "string", "default": ""},
+		"templateSlug": {"type": "string", "default": ""},
+		"templateValues": {"type": "object", "default": {}}
 	},
 	"editorScript": "file:./build/index.js",
 	"editorStyle": ["citekit-abc-style", "file:./build/editor.css"],
