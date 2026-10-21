@@ -4,7 +4,7 @@ Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.3
+Stable tag: 2.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,11 +12,9 @@ Author boxes for multiple and guest authors, plus article citations and citation
 
 == Description ==
 
-[Documentation](https://citekit.com/docs/author-box-citation/) | [Live Demo](https://citekit.com/author-box-citation-for-wordpress/demo/) | [Shortcodes & Blocks Reference](https://citekit.com/wordpress-shortcode-reference-sheet/) | [Changelog](https://citekit.com/changelog/author-box-citation/) | [Support](https://citekit.com/support/)
+[Documentation](https://citekit.com/docs/author-box-citation-for-wordpress/) | [Live Demo](https://citekit.com/author-box-citation-for-wordpress/demo/) | [Shortcodes & Blocks Reference](https://citekit.com/wordpress-shortcode-reference-sheet/) | [Changelog](https://citekit.com/changelog/author-box-citation/) | [Support](https://citekit.com/support/)
 
 Cite This Article helps web publishers make their articles easier to identify, credit, cite and save. It adds author information, reader-facing article citations and citation-aware metadata directly to WordPress posts.
-
-Unlike traditional author-box plugins, Cite This Article combines author attribution with reader-facing article citations, citation metadata, and reference-manager exports.
 
 Use it for single-author, multi-author or guest-author publishing, or add the Cite This Article panel on its own when your site already has an author presentation.
 
@@ -25,6 +23,7 @@ Use it for single-author, multi-author or guest-author publishing, or add the Ci
 * **Author box only** — publish author names, bios, images, and multiple- or guest-author information without displaying an article citation.
 * **Author box + Cite This Article** — combine author information with a reader-facing article citation.
 * **Citation only** — publish the article citation on its own when your site already has its own author presentation.
+
 
 Cite This Article also publishes the article information that citation tools need to recognise the work correctly. Title, authors, publication date, publisher or site name and canonical URL can be exposed through citation-aware metadata, so reference managers and other tools do not have to reconstruct the article from a bare page title and URL.
 
@@ -46,14 +45,14 @@ Author-box presentation remains separate from the author data used to generate t
 
 = Author Box Features =
 
-* [Native multiple-author support](https://citekit.com/docs/author-box-citation/multiple-authors/) — no multi-author plugin required
-* [Guest authors without WordPress accounts](https://citekit.com/docs/author-box-citation/multiple-authors/)
-* [Combined author box or individual author cards](https://citekit.com/docs/author-box-citation/multiple-authors/)
+* [Native multiple-author support](https://citekit.com/docs/author-box-citation-for-wordpress/multiple-authors/) — no multi-author plugin required
+* [Guest authors without WordPress accounts](https://citekit.com/docs/author-box-citation-for-wordpress/multiple-authors/)
+* [Combined author box or individual author cards](https://citekit.com/docs/author-box-citation-for-wordpress/multiple-authors/)
 * Automatic use of WordPress author profiles and bios
 * Automatic Co-Authors Plus author and guest-author support
 * WordPress profile avatars and local images from the Media Library
 * Per-author bio and description overrides
-* [Flexible layouts, image modes, avatar shapes and sizes](https://citekit.com/docs/author-box-citation/layout-styling/)
+* [Flexible layouts, image modes, avatar shapes and sizes](https://citekit.com/docs/author-box-citation-for-wordpress/layout-and-styling/)
 * “More from …” links to each author’s other posts, including Co-Authors Plus guest authors
 * Lightweight front-end output with no external framework dependency
 
@@ -61,7 +60,7 @@ Author-box presentation remains separate from the author data used to generate t
 
 The reader-facing **Cite This Article** panel turns the finished WordPress article into something readers can identify, cite, and save more reliably. It generates a citation for the current article covering all resolved authors and remains shared when those authors are displayed as separate individual cards.
 
-Readers can copy the citation in one click or export it as BibTeX, RIS, or CSL-JSON for their reference manager. Citations can render in house, APA, MLA, Chicago, or Harvard style, with an optional reader-facing style switcher.
+Readers can copy the citation in one click or export it as BibTeX, RIS, or CSL-JSON for their reference manager. Citations can render in Web-Native, APA, MLA, Chicago, or Harvard style, with an optional reader-facing style switcher.
 
 Posts and pages can expose citation-aware metadata including Highwire citation tags, Dublin Core fields, author metadata and publication dates. This gives reference managers and citation tools a better chance of identifying the article's author, title, date, publisher and URL correctly, instead of falling back to a bare page title and link.
 
@@ -73,7 +72,7 @@ Pages start out cited as the site, as an organization, with no date, because the
 
 * Ready-to-copy article citations
 * Per-page Citation details: author, author type, title, date or “no date”, and site name
-* House, APA, MLA, Chicago and Harvard styles
+* Web-Native, APA, MLA, Chicago and Harvard styles
 * Optional reader-facing style switcher
 * BibTeX, RIS and CSL-JSON export
 * Citation-aware page metadata
@@ -206,4 +205,4 @@ Yes, with Premium's Publisher Citation Templates. Define the attributes and thei
 
 = Where can I find documentation? =
 
-Start with the [Cite This Article documentation](https://citekit.com/docs/author-box-citation/). See [Multiple Authors](https://citekit.com/docs/author-box-citation/multiple-authors/) and [Layout & Styling](https://citekit.com/docs/author-box-citation/layout-styling/) for additional guidance.
+Start with the [Cite This Article documentation](https://citekit.com/docs/author-box-citation-for-wordpress/). See [Multiple Authors](https://citekit.com/docs/author-box-citation-for-wordpress/multiple-authors/) and [Layout & Styling](https://citekit.com/docs/author-box-citation-for-wordpress/layout-and-styling/) for additional guidance.

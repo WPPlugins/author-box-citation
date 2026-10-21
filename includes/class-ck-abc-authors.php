@@ -329,6 +329,6 @@ class CITEKIT_ABC_Authors {
 	public static function get_author_source() {
 		$options = get_option( 'citekit_abc_settings', array() );
 		$source  = isset( $options['author_source'] ) ? sanitize_key( $options['author_source'] ) : 'automatic';
-		return in_array( $source, array( 'automatic', 'wordpress', 'coauthors_plus' ), true ) ? $source : 'automatic';
+		return 'wordpress' === $source ? 'wordpress' : 'automatic';
 	}
 }

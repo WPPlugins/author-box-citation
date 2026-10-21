@@ -4,7 +4,7 @@
  * Plugin Name:       Cite This Article – Author Box & Citation
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.3.3
+ * Version:           2.3.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -58,8 +58,29 @@ if ( function_exists( 'abc_fs' ) ) {
         add_filter( 'fs_show_deactivation_feedback_form_author-box-citation', '__return_false' );
         abc_fs();
         do_action( 'abc_fs_loaded' );
+        abc_fs()->add_action( 'after_uninstall', 'citekit_abc_uninstall_cleanup' );
     }
-    define( 'CITEKIT_ABC_VERSION', '2.3.3' );
+    if ( !function_exists( 'citekit_abc_uninstall_cleanup' ) ) {
+        /**
+         * Removes the plugin's settings, templates and citation details when the
+         * site owner chose "Delete all plugin data when the plugin is uninstalled".
+         */
+        function citekit_abc_uninstall_cleanup() {
+            global $wpdb;
+            $settings = get_option( 'citekit_abc_settings', array() );
+            if ( !is_array( $settings ) || empty( $settings['delete_on_uninstall'] ) ) {
+                return;
+            }
+            delete_option( 'citekit_abc_settings' );
+            delete_option( 'citekit_abc_citation_templates' );
+            delete_option( 'citekit_abc_citation_template_history' );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+            $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s", $wpdb->esc_like( '_citekit_abc_cite_' ) . '%' ) );
+            wp_cache_flush();
+        }
+
+    }
+    define( 'CITEKIT_ABC_VERSION', '2.3.4' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

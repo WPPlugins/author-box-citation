@@ -9,5 +9,5 @@ return array(
 		'wp-api-fetch',
 		'wp-data',
 	),
-	'version'      => '2.3.1',
+	'version'      => '2.3.4',
 );

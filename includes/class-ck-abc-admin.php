@@ -23,9 +23,10 @@ class CITEKIT_ABC_Admin {
 			'author_box_title'     => '',
 			'citekit_link'         => 'logo',
 			'brand_logo_url'       => '',
-			'citation_styles'      => 'house',
+			'citation_styles'      => 'web-native',
 			'style_switcher'       => 0,
 			'show_more'            => 0,
+			'delete_on_uninstall'  => 0,
 		);
 
 		foreach ( self::feature_classes() as $class ) {
@@ -122,7 +123,7 @@ class CITEKIT_ABC_Admin {
 		$input = is_array( $input ) ? $input : array();
 
 		$source = isset( $input['author_source'] ) ? sanitize_key( $input['author_source'] ) : 'automatic';
-		if ( ! in_array( $source, array( 'automatic', 'wordpress', 'coauthors_plus' ), true ) ) {
+		if ( ! in_array( $source, array( 'automatic', 'wordpress' ), true ) ) { // "coauthors_plus" was a second name for Automatic.
 			$source = 'automatic';
 		}
 
@@ -135,7 +136,7 @@ class CITEKIT_ABC_Admin {
 			$citekit_link = 'logo';
 		}
 
-		$styles_in = isset( $input['citation_styles'] ) ? (array) $input['citation_styles'] : array();
+		$styles_in = isset( $input['citation_styles'] ) ? $input['citation_styles'] : array(); // An array from the form, or the saved "apa|mla" string when WordPress sanitizes a new option twice.
 		$styles    = implode( '|', CITEKIT_ABC_Styles::normalize_list( $styles_in ) );
 
 		$sanitized = array(
@@ -147,6 +148,7 @@ class CITEKIT_ABC_Admin {
 			'citation_styles'      => $styles,
 			'style_switcher'       => empty( $input['style_switcher'] ) ? 0 : 1,
 			'show_more'            => empty( $input['show_more'] ) ? 0 : 1,
+			'delete_on_uninstall'  => empty( $input['delete_on_uninstall'] ) ? 0 : 1,
 		);
 
 		$available_post_types = array_keys( self::public_post_types() );
@@ -175,7 +177,7 @@ class CITEKIT_ABC_Admin {
 		<div id="ck-abc-set">
 			<header class="masthead">
 				<div class="mast-id">
-					<span class="mast-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="36" height="36" role="img" aria-label="Cite This Article – Author Box & Citation"><path fill="currentColor" d="M31 34 L24 39 L22 45 L22 351 L25 358 L34 362 L124 361 L128 358 L130 352 L127 344 L119 341 L82 341 L79 340 L74 334 L74 62 L77 57 L84 54 L124 53 L129 48 L129 40 L122 34 Z"/><g transform="translate(54.1 25) scale(.76)"><path fill="currentColor" d="M253 105 L246 107 L239 113 L233 113 L220 107 L204 104 L174 107 L163 111 L146 121 L136 130 L126 143 L118 159 L112 181 L111 202 L114 224 L119 239 L128 255 L142 270 L162 282 L184 288 L217 288 L235 283 L253 273 L268 256 L273 243 L273 233 L266 230 L261 234 L254 246 L246 254 L236 260 L221 264 L210 264 L190 258 L175 245 L169 236 L163 221 L159 197 L160 170 L167 146 L173 136 L181 128 L195 121 L210 120 L229 126 L245 141 L258 164 L264 166 L269 164 L272 160 L272 156 L258 110 Z"/></g><g transform="translate(0 -10)"><path fill="currentColor" d="M134 338 C137 308 160 285 190 279 C193 278 197 277 200 277 C203 277 207 278 210 279 C240 285 263 308 266 338 C267 344 263 348 257 348 H143 C137 348 133 344 134 338 Z"/></g><path fill="currentColor" d="M271 37 L267 39 L264 44 L265 52 L269 56 L310 57 L316 59 L321 66 L321 343 L315 350 L312 351 L270 352 L265 356 L264 364 L265 367 L272 372 L364 372 L371 368 L374 361 L373 44 L369 39 L357 36 Z"/></svg></span>
+					<span class="mast-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="36" height="36" role="img" aria-label="Cite This Article – Author Box & Citation"><path fill="currentColor" d="M26 34 H126 V54 H74 V342 H126 V362 H26 Z"/><path fill="currentColor" d="M253 105L246 107L239 113L233 113L220 107L204 104L174 107L163 111L146 121L136 130L126 143L118 159L112 181L111 202L114 224L119 239L128 255L142 270L162 282L184 288L217 288L235 283L253 273L268 256L273 243L273 233L266 230L261 234L254 246L246 254L236 260L221 264L210 264L190 258L175 245L169 236L163 221L159 197L160 170L167 146L173 136L181 128L195 121L210 120L229 126L245 141L258 164L264 166L269 164L272 160L272 156L258 110Z"/><path fill="currentColor" d="M374 34 H274 V54 H326 V342 H274 V362 H374 Z"/></svg></span>
 					<div class="mast-name">Cite This Article – Author Box & Citation</div>
 				</div>
 				<span class="mast-plan mono">SETTINGS</span>
@@ -195,7 +197,6 @@ class CITEKIT_ABC_Admin {
 								<select id="citekit-abc-author-source" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[author_source]">
 									<option value="automatic" <?php selected( $options['author_source'], 'automatic' ); ?>><?php esc_html_e( 'Automatic — Co-Authors Plus first, then WordPress author', 'author-box-citation' ); ?></option>
 									<option value="wordpress" <?php selected( $options['author_source'], 'wordpress' ); ?>><?php esc_html_e( 'WordPress post author only', 'author-box-citation' ); ?></option>
-									<option value="coauthors_plus" <?php selected( $options['author_source'], 'coauthors_plus' ); ?>><?php esc_html_e( 'Co-Authors Plus when available, then WordPress fallback', 'author-box-citation' ); ?></option>
 								</select>
 								<p class="description"><?php esc_html_e( 'Manual citation authors entered in a block or shortcode always take priority.', 'author-box-citation' ); ?></p>
 							</td>
@@ -287,6 +288,17 @@ class CITEKIT_ABC_Admin {
 					}
 					?>
 
+					<h2><?php esc_html_e( 'Data & privacy', 'author-box-citation' ); ?></h2>
+					<table class="form-table" role="presentation">
+						<tr>
+							<th scope="row"><?php esc_html_e( 'On uninstall', 'author-box-citation' ); ?></th>
+							<td>
+								<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[delete_on_uninstall]" value="1" <?php checked( ! empty( $options['delete_on_uninstall'] ) ); ?> /> <?php esc_html_e( 'Delete all plugin data when the plugin is uninstalled', 'author-box-citation' ); ?></label>
+								<p class="description"><?php esc_html_e( 'When checked, deleting the plugin also removes these settings, the citation details saved on posts and pages, and any citation templates. Deactivating the plugin never removes anything. Leave unchecked to keep your data if you reinstall.', 'author-box-citation' ); ?></p>
+							</td>
+						</tr>
+					</table>
+
 					<?php submit_button(); ?>
 				</form>
 			</div>
@@ -311,7 +323,7 @@ class CITEKIT_ABC_Admin {
 		  <header class="masthead">
 		    <div class="mast-id">
 		      <?php  ?>
-		      <span class="mast-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="32" height="32" role="img" aria-label="CiteKit"><path fill="currentColor" d="M34 34 H122 C127 34 130 37 130 42 V46 C130 51 127 54 122 54 H84 C78 54 74 58 74 64 V332 C74 338 78 342 84 342 H122 C127 342 130 345 130 350 V354 C130 359 127 362 122 362 H34 C29 362 26 359 26 354 V42 C26 37 29 34 34 34 Z"/><path fill="currentColor" d="M253 105 L246 107 L239 113 L233 113 L220 107 L204 104 L174 107 L163 111 L146 121 L136 130 L126 143 L118 159 L112 181 L111 202 L114 224 L119 239 L128 255 L142 270 L162 282 L184 288 L217 288 L235 283 L253 273 L268 256 L273 243 L273 233 L266 230 L261 234 L254 246 L246 254 L236 260 L221 264 L210 264 L190 258 L175 245 L169 236 L163 221 L159 197 L160 170 L167 146 L173 136 L181 128 L195 121 L210 120 L229 126 L245 141 L258 164 L264 166 L269 164 L272 160 L272 156 L258 110 Z"/><path fill="currentColor" d="M366 34 H278 C273 34 270 37 270 42 V46 C270 51 273 54 278 54 H316 C322 54 326 58 326 64 V332 C326 338 322 342 316 342 H278 C273 342 270 345 270 350 V354 C270 359 273 362 278 362 H366 C371 362 374 359 374 354 V42 C374 37 371 34 366 34 Z"/></svg>
+		      <span class="mast-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="32" height="32" role="img" aria-label="CiteKit"><path fill="currentColor" d="M26 34 H126 V54 H74 V342 H126 V362 H26 Z"/><path fill="currentColor" d="M253 105L246 107L239 113L233 113L220 107L204 104L174 107L163 111L146 121L136 130L126 143L118 159L112 181L111 202L114 224L119 239L128 255L142 270L162 282L184 288L217 288L235 283L253 273L268 256L273 243L273 233L266 230L261 234L254 246L246 254L236 260L221 264L210 264L190 258L175 245L169 236L163 221L159 197L160 170L167 146L173 136L181 128L195 121L210 120L229 126L245 141L258 164L264 166L269 164L272 160L272 156L258 110Z"/><path fill="currentColor" d="M374 34 H274 V54 H326 V342 H274 V362 H374 Z"/></svg>
 		      </span>
 		      <span class="mast-name">Cite This Article<small>Author Box &amp; Citation</small></span>
 		    </div>

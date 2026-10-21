@@ -30,7 +30,7 @@
 	var __ = wp.i18n.__;
 
 	var CITATION_STYLES = [
-		{ key: 'house', label: __( 'House style', 'author-box-citation' ) },
+		{ key: 'web-native', label: __( 'Web-Native', 'author-box-citation' ) },
 		{ key: 'apa', label: __( 'APA', 'author-box-citation' ) },
 		{ key: 'mla', label: __( 'MLA', 'author-box-citation' ) },
 		{ key: 'chicago', label: __( 'Chicago', 'author-box-citation' ) },

@@ -3,10 +3,10 @@
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Styles {
-	const DEFAULT_STYLE = 'house';
+	const DEFAULT_STYLE = 'web-native';
 
 	const STYLES = array(
-		'house'   => 'House style',
+		'web-native' => 'Web-Native',
 		'apa'     => 'APA',
 		'mla'     => 'MLA',
 		'chicago' => 'Chicago',
@@ -27,6 +27,9 @@ class CITEKIT_ABC_Styles {
 		if ( 'chicago-ad' === $style || 'chicago author-date' === $style ) {
 			$style = 'chicago';
 		}
+		if ( 'house' === $style || 'webnative' === $style ) {
+			$style = 'web-native'; // Earlier name, kept for saved settings and shortcodes.
+		}
 		return isset( self::STYLES[ $style ] ) ? $style : self::DEFAULT_STYLE;
 	}
 
@@ -42,6 +45,9 @@ class CITEKIT_ABC_Styles {
 			$key = strtolower( trim( (string) $part ) );
 			if ( 'chicago-ad' === $key ) {
 				$key = 'chicago';
+			}
+			if ( 'house' === $key || 'webnative' === $key ) {
+				$key = 'web-native';
 			}
 			if ( isset( self::STYLES[ $key ] ) && ! in_array( $key, $out, true ) ) {
 				$out[] = $key;
@@ -93,7 +99,7 @@ class CITEKIT_ABC_Styles {
 				$when = '' !== $when ? $when : $year;
 				$out  = self::period( $corporate ? self::join( $names, ', ', ', and ' ) : self::invert_first( $names, ', and ' ) );
 				$out .= ' "' . self::period( $title ) . '" ' . self::period( $site, ',' );
-				$out .= ( '' !== $when ? ' ' . $when . '.' : '' ) . ' ' . $url . '.';
+				$out .= ( '' !== $when ? ' ' . self::period( $when ) : '' ) . ' ' . $url . '.';
 				break;
 
 			case 'harvard':
@@ -101,9 +107,17 @@ class CITEKIT_ABC_Styles {
 				$out .= ' (' . $year . ') ' . "\u{2018}" . rtrim( $title, '.' ) . "\u{2019}" . ', ' . self::period( $site ) . ' Available at: ' . $url;
 				break;
 
-			case 'house':
+			case 'web-native':
 			default:
-				$out = self::period( self::join( $names, ', ', ' and ' ) ) . ' (' . $year . '). ' . self::period( $title ) . ' ' . self::period( $site ) . ' ' . $url;
+				// Title first, then URL, authors in natural order, publisher, and the labelled date.
+				// Web-Native leaves an unknown date out rather than writing n.d.
+				$when = self::date_parts( $date, 'web-native' );
+				$when = '' !== $when ? $when : ( 'n.d.' === $year ? '' : $year );
+				$out  = self::period( $title ) . ' ' . ( '' !== $url ? $url . '. ' : '' );
+				$out .= self::period( self::join( $names, ', ', ' and ' ) ) . ' ' . self::period( $site );
+				$out .= '' !== $when ? ' Published: ' . $when : '';
+				// Like the Web-Native style guide, the entry ends without a full stop.
+				$out  = rtrim( trim( $out ), '.' );
 				break;
 		}
 
