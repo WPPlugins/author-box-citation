@@ -95,6 +95,10 @@ class CITEKIT_ABC_Admin {
 			CITEKIT_ABC_Assets::version( 'assets/admin.css' )
 		);
 
+		if ( isset( self::$page_hooks['settings'] ) && self::$page_hooks['settings'] === $hook_suffix ) {
+			CITEKIT_ABC_Companion::enqueue();
+		}
+
 		if ( isset( self::$page_hooks['upgrade'] ) && self::$page_hooks['upgrade'] === $hook_suffix ) {
 			wp_enqueue_script( 'freemius-checkout', 'https://checkout.freemius.com/js/v1/', array(), null, true ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
 			wp_enqueue_script(
@@ -288,6 +292,8 @@ class CITEKIT_ABC_Admin {
 					}
 					?>
 
+					<?php CITEKIT_ABC_Companion::render(); ?>
+
 					<h2><?php esc_html_e( 'Data & privacy', 'author-box-citation' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tr>
@@ -331,9 +337,9 @@ class CITEKIT_ABC_Admin {
 		  </header>
 
 		  <section class="hero">
-		    <h1>The same author box, tuned for <em>every kind of content</em>.</h1>
-		    <p>Free covers author boxes, citations, reference-manager exports and citation metadata on posts and pages.
-		       Premium is for publications running custom post types that need control over where the box appears and how it looks on each one.</p>
+		    <h1>Your own citation format for <em>every kind of content</em>.</h1>
+		    <p>Premium lets you decide how every kind of content is cited, from photographs and datasets to reports and archival records.
+		       Build a citation format once and it applies to everything of that type, on any post type, with its own layout and placement.</p>
 		  </section>
 
 		  <div class="band">
@@ -382,8 +388,8 @@ class CITEKIT_ABC_Admin {
 		          <div class="inc inc--wide">
 		            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>
 		            <div>
-		              <b>Metadata in the page head</b>, so Zotero, Mendeley and search engines
-		              pick up the title, authors and date without anyone retyping them.
+		              <b>Metadata in the page head</b>, so Zotero, Mendeley and Google Scholar
+		              can read the title, authors and date without anyone retyping them.
 		              <div class="inc-tags"><span>Highwire</span><span>Dublin Core</span><span>schema.org JSON-LD</span></div>
 		            </div>
 		          </div>
@@ -406,9 +412,27 @@ class CITEKIT_ABC_Admin {
 
 		  <section class="pro">
 		    <h2>What Premium adds</h2>
-		    <p>Everything above keeps working. Premium is about the content types the free plugin does not reach, and about controlling the box per type.</p>
+		    <p>Everything above keeps working. Premium adds your own citation formats, and control over the box on every content type.</p>
 
 		    <div class="feats">
+		      <div class="feat feat--lead">
+		        <div class="feat-lead-text">
+		          <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.8" width="14" height="14.4" rx="1.6"/><path d="M6.5 7h7M6.5 10h4.5M6.5 13h6"/></svg>Publisher citation templates</h3>
+		          <p>Define your own citation formats for photographs, datasets, archival records and anything else you publish. Choose the fields, their order and the punctuation between them, then cite any item with one shortcode. Change the template and every citation that uses it follows.</p>
+		          <div class="feat-tags"><span>Photograph</span><span>Dataset</span><span>Organization article</span><span>Archival document</span></div>
+		        </div>
+		        <div class="tpl-demo">
+		          <div class="tpl-step">
+		            <div class="tpl-label">In the post</div>
+		            <code class="tpl-code">[photo-citation photo_title="Harbour pilots at the east slip, 1951" repository="Waterfront Photo Collection" archive_number="1951-0417" courtesy="Marjorie Ellison"]</code>
+		          </div>
+		          <div class="tpl-step">
+		            <div class="tpl-label">Cite this photograph</div>
+		            <p class="tpl-out">Harbour pilots at the east slip, 1951. Waterfront Photo Collection #1951-0417. Courtesy of Marjorie Ellison.</p>
+		          </div>
+		        </div>
+		      </div>
+
 		      <div class="feat">
 		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M2.5 7.5h15M7 3.5v13"/></svg>Custom post types</h3>
 		        <p>Show the author box on reviews, research articles, reports, or any registered post type — not just posts and pages.</p>
@@ -434,12 +458,6 @@ class CITEKIT_ABC_Admin {
 		      <div class="feat">
 		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="9" height="9" rx="1.6"/><path d="M8 6V4.6A1.6 1.6 0 019.6 3H16a1 1 0 011 1v6.4A1.6 1.6 0 0115.4 12H14"/></svg>Duplicate protection</h3>
 		        <p>When a theme or another plugin already prints a box, Cite This Article stands down instead of stacking a second one.</p>
-		      </div>
-
-		      <div class="feat">
-		        <h3><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.8" width="14" height="14.4" rx="1.6"/><path d="M6.5 7h7M6.5 10h4.5M6.5 13h6"/></svg>Publisher citation templates</h3>
-		        <p>Define your own citation formats for photographs, datasets, archival records and anything else you publish, each with its own attributes and order.</p>
-		        <div class="feat-tags"><span>photo_title</span><span>archive_number</span><span>courtesy</span></div>
 		      </div>
 
 		      <div class="feat">

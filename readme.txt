@@ -1,10 +1,10 @@
 === Cite This Article – Author Box & Citation ===
-Contributors: writerspress
+Contributors: writerspress, freemius
 Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.4
+Stable tag: 2.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Author boxes for multiple and guest authors, plus article citations and citation
 
 == Description ==
 
-[Documentation](https://citekit.com/docs/author-box-citation-for-wordpress/) | [Live Demo](https://citekit.com/author-box-citation-for-wordpress/demo/) | [Shortcodes & Blocks Reference](https://citekit.com/wordpress-shortcode-reference-sheet/) | [Changelog](https://citekit.com/changelog/author-box-citation/) | [Support](https://citekit.com/support/)
+[Documentation](https://citekit.com/docs/author-box-citation-for-wordpress/) | [Live Demo](https://citekit.com/author-box-citation-for-wordpress/demo/) | [Shortcodes & Blocks Reference](https://citekit.com/wordpress-shortcode-reference-sheet/) | [Changelog](https://citekit.com/changelog/author-box-citation-for-wordpress/) | [Support](https://citekit.com/support/)
 
 Cite This Article helps web publishers make their articles easier to identify, credit, cite and save. It adds author information, reader-facing article citations and citation-aware metadata directly to WordPress posts.
 
@@ -23,7 +23,6 @@ Use it for single-author, multi-author or guest-author publishing, or add the Ci
 * **Author box only** — publish author names, bios, images, and multiple- or guest-author information without displaying an article citation.
 * **Author box + Cite This Article** — combine author information with a reader-facing article citation.
 * **Citation only** — publish the article citation on its own when your site already has its own author presentation.
-
 
 Cite This Article also publishes the article information that citation tools need to recognise the work correctly. Title, authors, publication date, publisher or site name and canonical URL can be exposed through citation-aware metadata, so reference managers and other tools do not have to reconstruct the article from a bare page title and URL.
 
@@ -185,7 +184,7 @@ Yes. Open the page and use the **Citation details** panel in the editor sidebar.
 
 = Why do my pages say n.d. instead of a date? =
 
-Because the date WordPress stores for a page is when the draft was created, not when the work was published, and a citation that states the wrong date is worse than one that states none. So pages are cited as undated by default, which every citation style writes as *n.d.* If a page does have a publication date, untick **No date** in its Citation details panel and enter it.
+Because the date WordPress stores for a page is when the draft was created, not when the work was published, and a citation that states the wrong date is worse than one that states none. So pages are cited as undated by default. APA, MLA, Chicago and Harvard write that as *n.d.*; Web-Native leaves the date out. If a page does have a publication date, untick **No date** in its Citation details panel and enter it.
 
 = Can I use the citation without the author box? =
 
@@ -203,6 +202,19 @@ Yes. Turn on "Show the author profile in the author archive header" and each aut
 
 Yes, with Premium's Publisher Citation Templates. Define the attributes and their order once, then add a citation under each photograph or dataset with the block or the shortcode.
 
+= Does deleting the plugin remove its data? =
+
+Only if you ask it to. Tick **Delete all plugin data when the plugin is uninstalled** under **Data & privacy** in the settings, and deleting the plugin also removes its settings, the citation details saved on posts and pages, and any citation templates. Otherwise they stay, so they're still there if you reinstall. Deactivating never removes anything.
+
 = Where can I find documentation? =
 
 Start with the [Cite This Article documentation](https://citekit.com/docs/author-box-citation-for-wordpress/). See [Multiple Authors](https://citekit.com/docs/author-box-citation-for-wordpress/multiple-authors/) and [Layout & Styling](https://citekit.com/docs/author-box-citation-for-wordpress/layout-and-styling/) for additional guidance.
+
+== Screenshots ==
+
+1. An author box for two authors, with the Cite This Article panel open.
+2. A Cite This Article box on its own, switched to APA by the reader.
+3. The Author Box with Citation block and its settings in the block editor.
+4. Citation metadata and author schema, turned on for custom post types.
+5. The author profile at the top of an author's archive page.
+6. Presentation profiles for each content type, and the option to delete all plugin data on uninstall.

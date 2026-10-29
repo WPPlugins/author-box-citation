@@ -6,6 +6,19 @@ class CITEKIT_ABC_Block {
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_rest_routes' ) );
+		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'editor_mark' ) );
+	}
+
+	/** The mark shown beside "Cite this article", so the editor preview matches the published box. */
+	public static function editor_mark() {
+		$handle = function_exists( 'generate_block_asset_handle' )
+			? generate_block_asset_handle( 'author-box-citation/cite-author-box', 'editorScript' )
+			: 'author-box-citation-cite-author-box-editor-script';
+		wp_add_inline_script(
+			$handle,
+			'window.citekitAbcMark = ' . wp_json_encode( array( 'html' => CITEKIT_ABC_Renderer::mark_html() ) ) . ';',
+			'before'
+		);
 	}
 
 	public static function register_rest_routes() {
@@ -178,6 +191,7 @@ class CITEKIT_ABC_Block {
 				'tagline'                      => sanitize_text_field( self::str( $a, 'tagline' ) ),
 				'image'                        => esc_url_raw( self::str( $a, 'image' ) ),
 				'layout'                       => self::str( $a, 'layout', 'horizontal' ),
+				'image_position'               => self::str( $a, 'imagePosition', 'left' ),
 				'author_layout'                => self::str( $a, 'authorLayout', 'combined' ),
 				'image_mode'                   => self::str( $a, 'imageMode', 'single' ),
 				'avatar_shape'                 => self::str( $a, 'avatarShape', 'round' ),

@@ -105,6 +105,7 @@
 			var imageMode = attributes.imageMode || 'single';
 			var avatarShape = attributes.avatarShape || 'round';
 			var avatarSize = attributes.avatarSize || 'md';
+			var imagePosition = attributes.imagePosition === 'right' ? 'right' : 'left';
 			var manualAuthors = parseAuthors( attributes.citationAuthors || '' );
 			var authorImages = Array.isArray( attributes.authorImages ) ? attributes.authorImages.slice() : [];
 			var authorDescriptions = attributes.authorDescriptions && typeof attributes.authorDescriptions === 'object'
@@ -176,7 +177,8 @@
 				'ck-abc--images-' + imageMode,
 				'ck-abc--avatar-' + avatarShape,
 				'ck-abc--avatar-' + avatarSize,
-			].join( ' ' );
+				( layout === 'horizontal' && imagePosition === 'right' ) ? 'ck-abc--image-right' : '',
+			].filter( Boolean ).join( ' ' );
 			var blockProps = useBlockProps( { className: 'ck-abc-editor-wrap' } );
 
 			function onSelectGroupImage( media ) {
@@ -490,6 +492,12 @@
 						onChange: function ( value ) { setAttributes( { layout: value || 'horizontal' } ); },
 						options: [ { value: 'horizontal', label: __( 'Horizontal', 'author-box-citation' ) }, { value: 'vertical', label: __( 'Vertical', 'author-box-citation' ) } ],
 					} ),
+					layout === 'horizontal' && el( 'div', { style: { height: '14px' } } ),
+					layout === 'horizontal' && segmented( {
+						label: __( 'Image position', 'author-box-citation' ), value: imagePosition,
+						onChange: function ( value ) { setAttributes( { imagePosition: value || 'left' } ); },
+						options: [ { value: 'left', label: __( 'Left', 'author-box-citation' ) }, { value: 'right', label: __( 'Right', 'author-box-citation' ) } ],
+					} ),
 					el( 'div', { style: { height: '14px' } } ),
 					segmented( {
 						label: __( 'Image shape', 'author-box-citation' ), value: avatarShape,
@@ -505,7 +513,9 @@
 				)
 			);
 
-			var citePreview = el(
+			// The mark beside "Cite this article" follows the site's setting, as on the published box.
+			var markHtml = window.citekitAbcMark && window.citekitAbcMark.html ? String( window.citekitAbcMark.html ) : '';
+			var citeToggle = el(
 				'div',
 				{ className: 'ck-abc__cite-toggle', 'aria-hidden': 'true' },
 				el( 'span', {}, __( 'Cite this article', 'author-box-citation' ) ),
@@ -513,6 +523,12 @@
 					el( 'path', { d: 'M1.5 3 L4 5.5 L6.5 3', stroke: 'currentColor', strokeWidth: '1.3', strokeLinecap: 'round', strokeLinejoin: 'round' } )
 				)
 			);
+			var citePreview = markHtml
+				? el( 'div', { className: 'ck-abc__cite-row ck-abc__cite-row--' + ( attributes.citeToggle || 'rule' ), style: { pointerEvents: 'none' } },
+					el( wp.element.RawHTML, { style: { display: 'contents' } }, markHtml ),
+					citeToggle
+				)
+				: citeToggle;
 
 			var moreLabel = attributes.moreLabel || __( 'More from %s', 'author-box-citation' );
 			if ( moreLabel.indexOf( '%s' ) === -1 ) { moreLabel += ' %s'; }

@@ -216,6 +216,14 @@
 .ck-abc__author .ck-abc__description { margin-bottom: 0; }
 .ck-abc__citation-area { margin-top: 1.15rem; }
 
+/* Image on the right of a horizontal box. Grid columns follow the text direction, so on
+   right-to-left sites the image moves to the left. */
+.ck-abc--image-right .ck-abc__inner:not(.ck-abc__inner--no-image),
+.ck-abc--image-right .ck-abc__author:not(.ck-abc__author--no-image) {
+	grid-template-columns: minmax(0, 1fr) var(--ck-avatar-size);
+}
+.ck-abc--image-right .ck-abc__avatar { order: 2; }
+
 .ck-abc--vertical .ck-abc__inner,
 .ck-abc--vertical .ck-abc__author {
 	grid-template-columns: minmax(0, 1fr);
@@ -486,6 +494,9 @@ a.ck-abc__panel-label--link:focus-visible {
 	}
 	.ck-abc--vertical .ck-abc__inner,
 	.ck-abc--vertical .ck-abc__author { justify-items: center; }
+	.ck-abc--image-right .ck-abc__inner:not(.ck-abc__inner--no-image),
+	.ck-abc--image-right .ck-abc__author:not(.ck-abc__author--no-image) { grid-template-columns: minmax(0, 1fr); }
+	.ck-abc--image-right .ck-abc__avatar { order: 0; }
 	.ck-abc--avatar-lg { --ck-avatar-size: 88px; }
 	.ck-abc__name { font-size: 22px; }
 	.ck-abc__citation { padding-right: 1.05rem; display: flex; flex-direction: column-reverse; }

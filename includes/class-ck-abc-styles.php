@@ -82,7 +82,10 @@ class CITEKIT_ABC_Styles {
 
 		switch ( $style ) {
 			case 'apa':
-				$out = self::join( $corporate ? $names : array_map( array( __CLASS__, 'initials' ), $names ), ', ', ' & ' );
+				// APA puts a comma before the ampersand whenever names are inverted (Smith, J., & Lee, K.),
+				// and before it in any list of three or more.
+				$apa_names = $corporate ? $names : array_map( array( __CLASS__, 'initials' ), $names );
+				$out       = self::join( $apa_names, ', ', ( $corporate && 2 === count( $apa_names ) ) ? ' & ' : ', & ' );
 				$out = self::period( $out ) . ' (' . $year . '). ' . self::period( $title ) . ' ' . self::period( $site ) . ' ' . $url;
 				break;
 

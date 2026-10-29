@@ -53,6 +53,14 @@
 				"vertical"
 			]
 		},
+		"imagePosition": {
+			"type": "string",
+			"default": "left",
+			"enum": [
+				"left",
+				"right"
+			]
+		},
 		"authorLayout": {
 			"type": "string",
 			"default": "combined",

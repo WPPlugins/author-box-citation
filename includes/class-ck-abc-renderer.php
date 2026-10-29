@@ -4,6 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Renderer {
 	const LAYOUTS        = array( 'horizontal', 'vertical' );
+	const IMAGE_POSITIONS = array( 'left', 'right' );
 	const AUTHOR_LAYOUTS = array( 'combined', 'individual' );
 	const IMAGE_MODES    = array( 'single', 'individual', 'none' );
 	const AVATAR_SHAPES  = array( 'round', 'square' );
@@ -252,6 +253,7 @@ class CITEKIT_ABC_Renderer {
 			'tagline'         => '',
 			'image'           => '',
 			'layout'          => 'horizontal',
+			'image_position'  => 'left',
 			'author_layout'   => 'combined',
 			'image_mode'      => 'single',
 			'avatar_shape'    => 'round',
@@ -285,6 +287,8 @@ class CITEKIT_ABC_Renderer {
 		}
 
 		$layout        = in_array( $args['layout'], self::LAYOUTS, true ) ? $args['layout'] : 'horizontal';
+		// Which side the image sits on; only a horizontal box has a side.
+		$image_right   = 'horizontal' === $layout && 'right' === $args['image_position'];
 		$author_layout = in_array( $args['author_layout'], self::AUTHOR_LAYOUTS, true ) ? $args['author_layout'] : 'combined';
 		$image_mode    = in_array( $args['image_mode'], self::IMAGE_MODES, true ) ? $args['image_mode'] : 'single';
 		$avatar_shape  = in_array( $args['avatar_shape'], self::AVATAR_SHAPES, true ) ? $args['avatar_shape'] : 'round';
@@ -378,13 +382,14 @@ class CITEKIT_ABC_Renderer {
 		$panel_id      = 'ck-abc-panel-' . wp_unique_id();
 		$eyebrow_label = $box_title;
 		$root_classes  = sprintf(
-			'ck-abc ck-abc--%1$s ck-abc--authors-%2$s ck-abc--images-%3$s ck-abc--avatar-%4$s ck-abc--avatar-%5$s%6$s',
+			'ck-abc ck-abc--%1$s ck-abc--authors-%2$s ck-abc--images-%3$s ck-abc--avatar-%4$s ck-abc--avatar-%5$s%6$s%7$s',
 			esc_attr( $layout ),
 			esc_attr( $author_layout ),
 			esc_attr( $image_mode ),
 			esc_attr( $avatar_shape ),
 			esc_attr( $avatar_size ),
-			$is_compact ? ' ck-abc--compact' : ''
+			$is_compact ? ' ck-abc--compact' : '',
+			$image_right ? ' ck-abc--image-right' : ''
 		);
 
 		ob_start();
@@ -643,6 +648,12 @@ class CITEKIT_ABC_Renderer {
 
 	public static function branding_unlocked() {
 		return (bool) apply_filters( 'citekit_abc_branding_unlocked', class_exists( 'CITEKIT_ABC_Placement' ) );
+	}
+
+	/** The mark the site shows beside "Cite this article": the CiteKit mark, the site's own logo, or nothing. */
+	public static function mark_html() {
+		$mode = self::resolve_link_mode( (array) get_option( 'citekit_abc_settings', array() ) );
+		return in_array( $mode, array( 'logo', 'custom' ), true ) ? self::brand_mark( $mode ) : '';
 	}
 
 	public static function resolve_link_mode( array $options ) {
