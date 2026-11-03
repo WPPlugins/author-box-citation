@@ -401,9 +401,10 @@
 						value: attributes.authorType || 'person',
 						options: [
 							{ label: __( 'People', 'author-box-citation' ), value: 'person' },
-							{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' }
+							{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' },
+							{ label: __( 'No author', 'author-box-citation' ), value: 'none' }
 						],
-						help: __( 'Organizations are never inverted or shortened to initials.', 'author-box-citation' ),
+						help: __( 'Organizations are never inverted or shortened to initials. No author cites the title first; the box still shows its authors.', 'author-box-citation' ),
 						onChange: function ( value ) { setAttributes( { authorType: value } ); }
 					} ),
 					el( TextControl, {

@@ -130,7 +130,8 @@
 			"default": "person",
 			"enum": [
 				"person",
-				"organization"
+				"organization",
+				"none"
 			]
 		},
 		"citationTitle": {

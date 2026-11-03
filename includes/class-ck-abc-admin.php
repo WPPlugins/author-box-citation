@@ -26,6 +26,7 @@ class CITEKIT_ABC_Admin {
 			'citation_styles'      => 'web-native',
 			'style_switcher'       => 0,
 			'show_more'            => 0,
+			'label_style'          => 'normal',
 			'delete_on_uninstall'  => 0,
 		);
 
@@ -152,6 +153,7 @@ class CITEKIT_ABC_Admin {
 			'citation_styles'      => $styles,
 			'style_switcher'       => empty( $input['style_switcher'] ) ? 0 : 1,
 			'show_more'            => empty( $input['show_more'] ) ? 0 : 1,
+			'label_style'          => ( isset( $input['label_style'] ) && 'caps' === $input['label_style'] ) ? 'caps' : 'normal',
 			'delete_on_uninstall'  => empty( $input['delete_on_uninstall'] ) ? 0 : 1,
 		);
 
@@ -223,6 +225,16 @@ class CITEKIT_ABC_Admin {
 							<td>
 								<input id="citekit-abc-box-title" class="regular-text" type="text" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[author_box_title]" value="<?php echo esc_attr( $options['author_box_title'] ); ?>" placeholder="<?php esc_attr_e( 'About the author', 'author-box-citation' ); ?>" />
 								<p class="description"><?php esc_html_e( 'Text shown above the author box. Leave blank to use “About the author” or “About the authors” automatically. The block and shortcode can override this per box with a title attribute.', 'author-box-citation' ); ?></p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="citekit-abc-label-style"><?php esc_html_e( 'Label style', 'author-box-citation' ); ?></label></th>
+							<td>
+								<select id="citekit-abc-label-style" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[label_style]">
+									<option value="normal" <?php selected( isset( $options['label_style'] ) ? $options['label_style'] : 'normal', 'normal' ); ?>><?php esc_html_e( 'Normal (Cite this article)', 'author-box-citation' ); ?></option>
+									<option value="caps" <?php selected( isset( $options['label_style'] ) ? $options['label_style'] : 'normal', 'caps' ); ?>><?php esc_html_e( 'Spaced capitals (CITE THIS ARTICLE)', 'author-box-citation' ); ?></option>
+								</select>
+								<p class="description"><?php esc_html_e( 'How labels such as “About the author”, “Cite this article”, the style buttons, Copy and Export are written.', 'author-box-citation' ); ?></p>
 							</td>
 						</tr>
 						<tr>

@@ -4,7 +4,7 @@
  * Plugin Name:       Cite This Article – Author Box & Citation
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.3.5
+ * Version:           2.3.6
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -87,7 +87,7 @@ if ( function_exists( 'abc_fs' ) ) {
         }
 
     }
-    define( 'CITEKIT_ABC_VERSION', '2.3.5' );
+    define( 'CITEKIT_ABC_VERSION', '2.3.6' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

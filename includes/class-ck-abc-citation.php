@@ -27,7 +27,12 @@ class CITEKIT_ABC_Citation {
 			$year  = gmdate( 'Y' );
 		}
 
-		$manual = ( empty( $manual_authors ) && ! empty( $details['author'] ) )
+		// Authors given by a block or shortcode win over "No author" in the post's details.
+		if ( ! empty( CITEKIT_ABC_Authors::normalize_manual( $manual_authors ) ) && isset( $details['author_type'] ) && 'none' === $details['author_type'] ) {
+			unset( $details['author_type'] );
+		}
+
+		$manual = ( empty( $manual_authors ) && ! empty( $details['author'] ) && ! ( isset( $details['author_type'] ) && 'none' === $details['author_type'] ) )
 			? (string) $details['author']
 			: $manual_authors;
 
@@ -122,9 +127,25 @@ class CITEKIT_ABC_Citation {
 			$data['author_type'] = 'organization';
 		} elseif ( in_array( $type, array( 'person', 'people', 'individual' ), true ) ) {
 			$data['author_type'] = 'person';
+		} elseif ( self::is_no_author( $type ) ) {
+			$data['author_type'] = 'none';
+		}
+
+		if ( isset( $data['author_type'] ) && 'none' === $data['author_type'] ) {
+			$data['authors']   = array();
+			$data['author']    = '';
+			$data['no_author'] = true;
 		}
 
 		return $data;
+	}
+
+	/**
+	 * "none", "no author" and similar: the work is cited title first, with no author.
+	 */
+	public static function is_no_author( $value ) {
+		$value = strtolower( trim( (string) $value ) );
+		return in_array( $value, array( 'none', 'no author', 'no-author', 'no_author', 'noauthor', 'anonymous' ), true );
 	}
 
 	public static function reformat_url( array $data ) {

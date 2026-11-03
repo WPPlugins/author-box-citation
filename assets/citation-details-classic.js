@@ -16,9 +16,15 @@
 		return el ? el.value : '';
 	}
 
+	var authorType = document.getElementById( 'citekit-abc-cite-author-type' );
+	var authorField = document.getElementById( 'citekit-abc-cite-author-field' );
+
 	function syncDate() {
 		if ( noDate && publishedField ) {
 			publishedField.hidden = noDate.checked;
+		}
+		if ( authorType && authorField ) {
+			authorField.hidden = authorType.value === 'none';
 		}
 	}
 
@@ -60,7 +66,7 @@
 
 	box.addEventListener( 'input', refresh );
 	box.addEventListener( 'change', function ( e ) {
-		if ( e.target === noDate ) { syncDate(); }
+		if ( e.target === noDate || e.target === authorType ) { syncDate(); }
 		refresh();
 	} );
 

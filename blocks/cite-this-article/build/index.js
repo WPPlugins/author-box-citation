@@ -241,7 +241,7 @@
 					{ style: { fontSize: '12px', margin: '0 0 8px' } },
 					__( 'Leave blank to cite this post. Fill any field to override just that part.', 'author-box-citation' )
 				),
-				el( TextControl, {
+				'none' === a.authorType ? null : el( TextControl, {
 					label: __( 'Authors', 'author-box-citation' ),
 					value: a.author,
 					help: __( 'Separate multiple authors with |', 'author-box-citation' ),
@@ -252,9 +252,10 @@
 					value: a.authorType,
 					options: [
 						{ label: __( 'People', 'author-box-citation' ), value: 'person' },
-						{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' }
+						{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' },
+						{ label: __( 'No author', 'author-box-citation' ), value: 'none' }
 					],
-					help: __( 'Organizations are never inverted or shortened to initials.', 'author-box-citation' ),
+					help: __( 'Organizations are never inverted or shortened to initials. No author cites the title first.', 'author-box-citation' ),
 					onChange: function ( value ) { set( { authorType: value } ); }
 				} ),
 				el( TextControl, {

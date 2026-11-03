@@ -22,7 +22,7 @@
 		"styleSwitcher": {"type": "boolean", "default": false},
 		"hideExports": {"type": "boolean", "default": false},
 		"author": {"type": "string", "default": ""},
-		"authorType": {"type": "string", "default": "person", "enum": ["person", "organization"]},
+		"authorType": {"type": "string", "default": "person", "enum": ["person", "organization", "none"]},
 		"citationTitle": {"type": "string", "default": ""},
 		"citationUrl": {"type": "string", "default": ""},
 		"published": {"type": "string", "default": ""},

@@ -3,6 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Schema {
+	private static $no_author = false;
+
 	public static function init() {
 		add_action( 'wp', array( __CLASS__, 'maybe_hook_output' ) );
 	}
@@ -66,7 +68,7 @@ class CITEKIT_ABC_Schema {
 	public static function output() {
 		$post_id = get_queried_object_id();
 		$authors = self::author_nodes( $post_id );
-		if ( empty( $authors ) ) {
+		if ( empty( $authors ) && ! self::$no_author ) {
 			return;
 		}
 		$refs = array();
@@ -90,6 +92,7 @@ class CITEKIT_ABC_Schema {
 		$data    = CITEKIT_ABC_Citation::build( $manual, $post_id );
 
 		$data    = CITEKIT_ABC_Citation::apply_overrides( $data, array( 'author_type' => self::declared_author_type( $post_id ) ) );
+		self::$no_author = ! empty( $data['no_author'] );
 		$authors = isset( $data['authors'] ) ? (array) $data['authors'] : array();
 		$org     = isset( $data['author_type'] ) && 'organization' === $data['author_type'];
 		$nodes   = array();
@@ -206,13 +209,16 @@ class CITEKIT_ABC_Schema {
 			'url'              => $url,
 			'mainEntityOfPage' => $url,
 			'dateModified'     => get_post_modified_time( 'c', true, $post_id ),
-			'author'           => 1 === count( $author_refs ) ? $author_refs[0] : $author_refs,
 			'publisher'        => array(
 				'@type' => 'Organization',
 				'name'  => '' !== $publisher ? $publisher : wp_strip_all_tags( get_bloginfo( 'name' ) ),
 				'url'   => home_url( '/' ),
 			),
 		);
+
+		if ( ! empty( $author_refs ) ) {
+			$node = array_slice( $node, 0, 5, true ) + array( 'author' => 1 === count( $author_refs ) ? $author_refs[0] : $author_refs ) + array_slice( $node, 5, null, true );
+		}
 
 		if ( empty( $data['no_date'] ) ) {
 			$node['datePublished'] = get_post_time( 'c', true, $post_id );

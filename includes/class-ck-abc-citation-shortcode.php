@@ -47,6 +47,11 @@ class CITEKIT_ABC_Citation_Shortcode {
 		$authors = '' !== trim( (string) $atts['authors'] ) ? (string) $atts['authors'] : (string) $atts['author'];
 		$site    = '' !== trim( (string) $atts['site'] ) ? (string) $atts['site'] : (string) $atts['site_name'];
 
+		if ( CITEKIT_ABC_Citation::is_no_author( $authors ) ) {
+			$authors             = '';
+			$atts['author_type'] = 'none';
+		}
+
 		CITEKIT_ABC_Assets::mark_used();
 
 		return CITEKIT_ABC_Renderer::render_citation(

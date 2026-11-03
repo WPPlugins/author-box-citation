@@ -41,12 +41,10 @@
 .ck-abc--avatar-lg { --ck-avatar-size: 112px; }
 
 .ck-abc__eyebrow {
-	font-family: var(--ck-mono);
-	font-size: 10.5px;
-	font-weight: 500;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--ck-muted);
+	font-family: var(--ck-sans);
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--ck-text);
 	margin: 0 0 1.05rem;
 	display: flex;
 	align-items: center;
@@ -108,11 +106,9 @@
 .ck-abc__brand:focus-visible { color: var(--ck-ink); }
 .ck-abc .ck-abc__brand-icon { display: block; }
 .ck-abc__cite-heading {
-	font-family: var(--ck-mono);
-	font-size: 11px;
-	font-weight: 500;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-family: var(--ck-sans);
+	font-size: 15px;
+	font-weight: 600;
 	color: var(--ck-ink);
 }
 
@@ -152,19 +148,18 @@
 	margin: 0 0 0.7rem;
 }
 .ck-abc__styles-label {
-	font-family: var(--ck-mono);
-	font-size: 10px;
-	font-weight: 500;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--ck-muted);
+	font-family: var(--ck-sans);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ck-text);
 }
 .ck-abc button.ck-abc__style-btn {
-	font-family: var(--ck-mono);
-	font-size: 10.5px;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	padding: 0.35rem 0.6rem;
+	font-family: var(--ck-sans);
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+	padding: 0.4rem 0.7rem;
 	border: 1px solid var(--ck-rule);
 	border-radius: 2px;
 	background: var(--ck-cite-btn);
@@ -342,12 +337,12 @@
 	margin: 0;
 	cursor: pointer;
 	color: var(--ck-accent);
-	font-family: var(--ck-mono);
-	font-size: 10.5px;
-	font-weight: 500;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	line-height: 1;
+	font-family: var(--ck-sans);
+	font-size: 15px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+	line-height: 1.2;
 	position: relative;
 	transition: color 0.18s ease;
 }
@@ -394,12 +389,10 @@
 	to { opacity: 1; transform: translateY(0); }
 }
 .ck-abc__panel-label {
-	font-family: var(--ck-mono);
-	font-size: 10px;
-	font-weight: 500;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--ck-muted);
+	font-family: var(--ck-sans);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ck-text);
 	margin: 0 0 0.55rem;
 }
 a.ck-abc__panel-label--link {
@@ -417,7 +410,7 @@ a.ck-abc__panel-label--link:focus-visible {
 	position: relative;
 	background: var(--ck-cite-bg);
 	border-radius: 2px;
-	padding: 0.95rem 3.5rem 0.95rem 1.05rem;
+	padding: 0.95rem 6.25rem 0.95rem 1.05rem;
 	border-left: 2px solid var(--ck-ink);
 }
 .ck-abc__citation-text {
@@ -442,12 +435,12 @@ a.ck-abc__panel-label--link:focus-visible {
 	border-radius: 3px;
 	padding: 0.32rem 0.5rem;
 	cursor: pointer;
-	color: var(--ck-muted);
-	font-family: var(--ck-mono);
-	font-size: 10px;
+	color: var(--ck-text);
+	font-family: var(--ck-sans);
+	font-size: 13px;
 	font-weight: 500;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
+	letter-spacing: 0;
+	text-transform: none;
 	line-height: 1;
 	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -515,12 +508,10 @@ a.ck-abc__panel-label--link:focus-visible {
 	font-size: 12.5px;
 }
 .ck-abc__exports-label {
-	font-family: var(--ck-mono);
-	font-size: 10px;
+	font-family: var(--ck-sans);
+	font-size: 14px;
 	font-weight: 600;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--ck-muted);
+	color: var(--ck-text);
 	margin-right: 0.1rem;
 }
 .ck-abc a.ck-abc__export-link,

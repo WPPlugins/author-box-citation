@@ -4,7 +4,7 @@ Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.5
+Stable tag: 2.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,14 +63,14 @@ Readers can copy the citation in one click or export it as BibTeX, RIS, or CSL-J
 
 Posts and pages can expose citation-aware metadata including Highwire citation tags, Dublin Core fields, author metadata and publication dates. This gives reference managers and citation tools a better chance of identifying the article's author, title, date, publisher and URL correctly, instead of falling back to a bare page title and link.
 
-Every post and page also has a **Citation details** panel in the editor sidebar, where you set the author or authors, whether they are a person or an organization, the title, the publication date — or no date at all — and the site name, with a preview of the citation a reader will copy. Those values drive the citation box, the citation metadata and the author schema together, so the three can never describe the same page differently.
+Every post and page also has a **Citation details** panel in the editor sidebar, where you set the author or authors, whether they are a person or an organization or there is no author, the title, the publication date — or no date at all — and the site name, with a preview of the citation a reader will copy. Those values drive the citation box, the citation metadata and the author schema together, so the three can never describe the same page differently.
 
 Pages start out cited as the site, as an organization, with no date, because the date WordPress records for a page is when someone created the draft rather than when the work was published. Posts keep their real author and publication date. Any page can say otherwise in its own panel.
 
 = Article Citation Features =
 
 * Ready-to-copy article citations
-* Per-page Citation details: author, author type, title, date or “no date”, and site name
+* Per-page Citation details: author, author type (person, organization or no author), title, date or “no date”, and site name
 * Web-Native, APA, MLA, Chicago and Harvard styles
 * Optional reader-facing style switcher
 * BibTeX, RIS and CSL-JSON export
@@ -182,6 +182,14 @@ Yes. Manual guest authors can be added without creating WordPress user accounts.
 
 Yes. Open the page and use the **Citation details** panel in the editor sidebar. Set the author or authors, whether they are a person or an organization, the title, the date, or the site name — and leave anything you don't need to change empty. The panel shows the citation a reader will copy as you type. Posts and pages are covered by the free plugin; custom post types need the premium version.
 
+= How do I cite an article that has no author? =
+
+Set **Author type** to **No author** in the page's Citation details panel, or add `author="none"` to the `[cite_this_article]` shortcode. Every style then starts with the title, as APA, MLA, Chicago and Harvard do for an unsigned work, and the exports, citation metadata and schema leave the author out too. If the site itself is the author, choose **Organization** and enter the site's name instead.
+
+= Can I turn off the capital letters in the labels? =
+
+Labels such as “Cite this article”, the style buttons, Copy and Export are written in normal letters. If you prefer the spaced capitals of earlier versions, choose them under **Cite This Article → Settings → Label style**.
+
 = Why do my pages say n.d. instead of a date? =
 
 Because the date WordPress stores for a page is when the draft was created, not when the work was published, and a citation that states the wrong date is worse than one that states none. So pages are cited as undated by default. APA, MLA, Chicago and Harvard write that as *n.d.*; Web-Native leaves the date out. If a page does have a publication date, untick **No date** in its Citation details panel and enter it.
@@ -213,8 +221,9 @@ Start with the [Cite This Article documentation](https://citekit.com/docs/author
 == Screenshots ==
 
 1. An author box for two authors, with the Cite This Article panel open.
-2. A Cite This Article box on its own, switched to APA by the reader.
+2. A Cite This Article box on its own for an article with no author, cited title first.
 3. The Author Box with Citation block and its settings in the block editor.
 4. Citation metadata and author schema, turned on for custom post types.
 5. The author profile at the top of an author's archive page.
 6. Presentation profiles for each content type, and the option to delete all plugin data on uninstall.
+7. Author box settings, including the label style.

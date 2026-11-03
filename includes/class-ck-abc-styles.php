@@ -68,7 +68,8 @@ class CITEKIT_ABC_Styles {
 	public static function format( $style, array $citation ) {
 		$style = self::normalize( $style );
 
-		$names = self::author_names( $citation );
+		$no_author = ! empty( $citation['no_author'] ) || ( isset( $citation['author_type'] ) && 'none' === $citation['author_type'] );
+		$names     = $no_author ? array() : self::author_names( $citation );
 		$corporate = isset( $citation['author_type'] ) && 'organization' === $citation['author_type'];
 		$title = self::clean( isset( $citation['title'] ) ? $citation['title'] : '' );
 		$site  = self::clean( isset( $citation['site'] ) ? $citation['site'] : '' );
@@ -78,6 +79,29 @@ class CITEKIT_ABC_Styles {
 
 		if ( '' !== $site && 1 === count( $names ) && 0 === strcasecmp( trim( $names[0] ), $site ) ) {
 			$site = '';
+		}
+
+		if ( $no_author && 'web-native' !== $style ) {
+			// With no author, every style moves the title into the author's place.
+			switch ( $style ) {
+				case 'apa':
+					$out = self::period( $title ) . ' (' . $year . '). ' . self::period( $site ) . ' ' . $url;
+					break;
+				case 'mla':
+				case 'chicago':
+					$when = self::date_parts( $date, $style );
+					$when = '' !== $when ? $when : $year;
+					$out  = '"' . self::period( $title ) . '" ' . self::period( $site, ',' );
+					$out .= 'mla' === $style
+						? ( '' !== $when ? ' ' . $when . ',' : '' ) . ' ' . $url . '.'
+						: ( '' !== $when ? ' ' . self::period( $when ) : '' ) . ' ' . $url . '.';
+					break;
+				default: // Harvard.
+					$out = "\u{2018}" . rtrim( $title, '.' ) . "\u{2019}" . ' (' . $year . ') ' . self::period( $site ) . ' Available at: ' . $url;
+					break;
+			}
+			$out = trim( preg_replace( '/\s+/', ' ', $out ) );
+			return apply_filters( 'citekit_abc_formatted_citation', $out, $style, $citation );
 		}
 
 		switch ( $style ) {

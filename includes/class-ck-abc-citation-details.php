@@ -82,7 +82,7 @@ class CITEKIT_ABC_Citation_Details {
 
 			case 'author_type':
 				$value = strtolower( trim( $value ) );
-				return in_array( $value, array( 'person', 'organization' ), true ) ? $value : '';
+				return in_array( $value, array( 'person', 'organization', 'none' ), true ) ? $value : '';
 
 			case 'no_date':
 				return '1' === $value ? '1' : ( '0' === $value ? '0' : '' );
@@ -193,7 +193,7 @@ class CITEKIT_ABC_Citation_Details {
 .citekit-abc-citation-details__toggle .components-toggle-control .components-flex{align-items:center;gap:8px}
 .citekit-abc-citation-details .citekit-abc-citation-details__toggle p.citekit-abc-citation-details__help{margin:0;padding-top:8px;font-size:12px;line-height:1.5;color:#3c434a}
 .citekit-abc-citation-details__preview{margin:4px 0 0;padding:10px 12px;border:1px solid #dcdcde;background:#f6f7f7}
-.citekit-abc-citation-details__preview-label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#3c434a;margin-bottom:6px}
+.citekit-abc-citation-details__preview-label{display:block;font-size:12px;font-weight:600;color:#1d2327;margin-bottom:6px}
 .citekit-abc-citation-details__preview p{margin:0;font-size:12.5px;line-height:1.6;color:#1e1e1e;overflow-wrap:anywhere}';
 	}
 
@@ -242,8 +242,8 @@ class CITEKIT_ABC_Citation_Details {
 #citekit-abc-citation-details .ck-abc-cd__check{display:flex;align-items:center;gap:6px;font-weight:600;color:#1d2327}
 #citekit-abc-citation-details .ck-abc-cd__check input{margin:0}
 #citekit-abc-citation-details .ck-abc-cd__preview{margin:4px 0 2px;padding:10px 12px;border:1px solid #dcdcde;background:#f6f7f7}
-#citekit-abc-citation-details .ck-abc-cd__preview[hidden]{display:none}
-#citekit-abc-citation-details .ck-abc-cd__preview-label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#3c434a;margin-bottom:6px}
+#citekit-abc-citation-details .ck-abc-cd__preview[hidden],#citekit-abc-citation-details .ck-abc-cd__field[hidden]{display:none}
+#citekit-abc-citation-details .ck-abc-cd__preview-label{display:block;font-size:12px;font-weight:600;color:#1d2327;margin-bottom:6px}
 #citekit-abc-citation-details .ck-abc-cd__preview p{margin:0;font-size:12.5px;line-height:1.6;color:#1d2327;overflow-wrap:anywhere}'
 		);
 	}
@@ -340,7 +340,7 @@ class CITEKIT_ABC_Citation_Details {
 			<?php esc_html_e( 'How Cite This Article cites this page. Leave a field empty to use what the site already knows.', 'author-box-citation' ); ?>
 		</p>
 
-		<div class="ck-abc-cd__field">
+		<div class="ck-abc-cd__field" id="citekit-abc-cite-author-field"<?php echo 'none' === $field( 'author_type' ) ? ' hidden' : ''; ?>>
 			<label for="citekit-abc-cite-author"><?php esc_html_e( 'Author(s)', 'author-box-citation' ); ?></label>
 			<textarea id="citekit-abc-cite-author" name="citekit_abc_cite[author]" rows="2" class="widefat" placeholder="<?php echo esc_attr( isset( $default['author_source'] ) ? $site : '' ); ?>"><?php echo esc_textarea( $field( 'author' ) ); ?></textarea>
 			<span class="ck-abc-cd__help"><?php esc_html_e( 'One per line, or separated by |. Leave empty to use the post’s own author.', 'author-box-citation' ); ?></span>
@@ -357,6 +357,7 @@ class CITEKIT_ABC_Citation_Details {
 					: __( 'Automatic', 'author-box-citation' ),
 				'person'       => __( 'Person', 'author-box-citation' ),
 				'organization' => __( 'Organization', 'author-box-citation' ),
+				'none'         => __( 'No author', 'author-box-citation' ),
 			);
 			?>
 			<select id="citekit-abc-cite-author-type" name="citekit_abc_cite[author_type]" class="widefat">
@@ -364,7 +365,7 @@ class CITEKIT_ABC_Citation_Details {
 					<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $type, $value ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<span class="ck-abc-cd__help"><?php esc_html_e( 'Organizations are cited whole, never inverted or shortened to initials.', 'author-box-citation' ); ?></span>
+			<span class="ck-abc-cd__help"><?php esc_html_e( 'Organizations are cited whole, never inverted or shortened to initials. No author cites the title first.', 'author-box-citation' ); ?></span>
 		</div>
 
 		<div class="ck-abc-cd__field">

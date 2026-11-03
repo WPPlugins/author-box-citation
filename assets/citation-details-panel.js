@@ -125,7 +125,7 @@
 				{ className: 'citekit-abc-citation-details__intro' },
 				__( 'How Cite This Article cites this page. Leave a field empty to use what the site already knows.', 'author-box-citation' )
 			),
-			field( 'author', el( TextareaControl, {
+			authorType === 'none' ? null : field( 'author', el( TextareaControl, {
 				__nextHasNoMarginBottom: true,
 				label: __( 'Author(s)', 'author-box-citation' ),
 				help: __( 'One per line, or separated by |. Leave empty to use the post’s own author.', 'author-box-citation' ),
@@ -138,12 +138,13 @@
 				__nextHasNoMarginBottom: true,
 				__next40pxDefaultSize: true,
 				label: __( 'Author type', 'author-box-citation' ),
-				help: __( 'Organizations are cited whole, never inverted or shortened to initials.', 'author-box-citation' ),
+				help: __( 'Organizations are cited whole, never inverted or shortened to initials. No author cites the title first.', 'author-box-citation' ),
 				value: authorType,
 				options: [
 					{ label: autoLabel, value: '' },
 					{ label: __( 'Person', 'author-box-citation' ), value: 'person' },
-					{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' }
+					{ label: __( 'Organization', 'author-box-citation' ), value: 'organization' },
+					{ label: __( 'No author', 'author-box-citation' ), value: 'none' }
 				],
 				onChange: function ( next ) { set( 'author_type', next ); }
 			} ) ),

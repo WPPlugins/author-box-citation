@@ -278,10 +278,13 @@ class CITEKIT_ABC_Exports {
 			'id'              => $slug,
 			'type'            => 'webpage',
 			'title'           => isset( $data['title'] ) ? $data['title'] : '',
-			'author'          => $authors,
 			'container-title' => isset( $data['site'] ) ? $data['site'] : '',
 			'URL'             => isset( $data['url'] ) ? $data['url'] : '',
 		);
+
+		if ( ! empty( $authors ) ) {
+			$out = array_slice( $out, 0, 3, true ) + array( 'author' => $authors ) + array_slice( $out, 3, null, true );
+		}
 
 		if ( ! empty( $data['date'] ) && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $data['date'], $m ) ) {
 			$out['issued'] = array( 'date-parts' => array( array( (int) $m[1], (int) $m[2], (int) $m[3] ) ) );
