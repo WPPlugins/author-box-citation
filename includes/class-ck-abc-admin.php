@@ -3,6 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 class CITEKIT_ABC_Admin {
+	const START_SLUG   = 'cite-this-article-getting-started';
 	const PAGE_SLUG    = 'cite-this-article-settings';
 	const UPGRADE_SLUG = 'cite-this-article-upgrade';
 	const OPTION_KEY   = 'citekit_abc_settings';
@@ -53,18 +54,20 @@ class CITEKIT_ABC_Admin {
 	}
 
 	public static function register_menu() {
-		self::$page_hooks['settings'] = add_menu_page(
+		self::$page_hooks['start'] = add_menu_page(
 			__( 'Cite This Article – Author Box & Citation', 'author-box-citation' ),
 			__( 'Cite This Article', 'author-box-citation' ),
 			'manage_options',
-			self::PAGE_SLUG,
-			array( __CLASS__, 'render_page' ),
+			self::START_SLUG,
+			array( 'CITEKIT_ABC_Getting_Started', 'render' ),
 			'dashicons-editor-quote',
 			58
 		);
 
-		add_submenu_page(
-			self::PAGE_SLUG,
+		add_submenu_page( self::START_SLUG, __( 'Getting Started', 'author-box-citation' ), __( 'Getting Started', 'author-box-citation' ), 'manage_options', self::START_SLUG, array( 'CITEKIT_ABC_Getting_Started', 'render' ) );
+
+		self::$page_hooks['settings'] = add_submenu_page(
+			self::START_SLUG,
 			__( 'Cite This Article Settings', 'author-box-citation' ),
 			__( 'Settings', 'author-box-citation' ),
 			'manage_options',
@@ -74,7 +77,7 @@ class CITEKIT_ABC_Admin {
 
 		if ( function_exists( 'abc_fs' ) && abc_fs()->is_not_paying() ) {
 			self::$page_hooks['upgrade'] = add_submenu_page(
-				self::PAGE_SLUG,
+				self::START_SLUG,
 				__( 'Upgrade to Premium', 'author-box-citation' ),
 				__( 'Upgrade', 'author-box-citation' ),
 				'manage_options',
@@ -95,6 +98,11 @@ class CITEKIT_ABC_Admin {
 			array(),
 			CITEKIT_ABC_Assets::version( 'assets/admin.css' )
 		);
+
+		if ( self::$page_hooks['start'] === $hook_suffix ) {
+			wp_enqueue_style( 'citekit-abc-getting-started', CITEKIT_ABC_PLUGIN_URL . 'assets/getting-started.css', array( 'citekit-abc-admin' ), CITEKIT_ABC_VERSION );
+			wp_enqueue_script( 'citekit-abc-getting-started', CITEKIT_ABC_PLUGIN_URL . 'assets/getting-started.js', array(), CITEKIT_ABC_VERSION, true );
+		}
 
 		if ( isset( self::$page_hooks['settings'] ) && self::$page_hooks['settings'] === $hook_suffix ) {
 			CITEKIT_ABC_Companion::enqueue();
@@ -515,6 +523,7 @@ class CITEKIT_ABC_Admin {
 			$links,
 			sprintf( '<a href="%s">%s</a>', esc_url( self::settings_url() ), esc_html__( 'Settings', 'author-box-citation' ) )
 		);
+		array_unshift( $links, sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=' . self::START_SLUG ) ), esc_html__( 'Getting Started', 'author-box-citation' ) ) );
 		return $links;
 	}
 

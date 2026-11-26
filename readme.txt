@@ -4,7 +4,7 @@ Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.6
+Stable tag: 2.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -227,3 +227,10 @@ Start with the [Cite This Article documentation](https://citekit.com/docs/author
 5. The author profile at the top of an author's archive page.
 6. Presentation profiles for each content type, and the option to delete all plugin data on uninstall.
 7. Author box settings, including the label style.
+
+== Changelog ==
+
+= 2.3.7 =
+
+* Added a Getting Started screen with block and shortcode instructions, author profile guidance, citation settings, recent content checks and documentation links.
+* Added a Getting Started plugin action link while preserving the existing Settings URL.
