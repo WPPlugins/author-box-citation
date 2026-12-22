@@ -135,10 +135,10 @@ class CITEKIT_ABC_Schema {
 				if ( '' !== $bio ) {
 					$node['description'] = wp_trim_words( $bio, 60, '…' );
 				}
-				$website = CITEKIT_ABC_Authors::website( $author );
-				if ( '' !== $website && $website !== $url ) {
-					$node['sameAs'] = array( $website );
-				}
+				$website = CITEKIT_ABC_Social::url( CITEKIT_ABC_Authors::website( $author ) );
+				$identities = array_filter( array_merge( array( $website ), array_values( CITEKIT_ABC_Social::for_author( $author ) ) ) );
+				$identities = array_values( array_unique( array_diff( $identities, array( $url ) ) ) );
+				if ( $identities ) { $node['sameAs'] = $identities; }
 			} elseif ( $is_site ) {
 				$logo = self::site_logo_url();
 				if ( '' !== $logo ) {

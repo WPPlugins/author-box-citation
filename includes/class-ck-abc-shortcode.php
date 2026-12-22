@@ -41,6 +41,13 @@ class CITEKIT_ABC_Shortcode {
 			'site'          => '',
 			'show_more'     => '',
 			'more_label'    => '',
+			'social_links' => '',
+			'author_social_links' => '',
+			'social_show' => '',
+			'social_display' => '',
+			'social_size' => '',
+			'social_color' => '',
+			'social_custom_color' => '',
 		);
 
 		$atts = shortcode_atts(
@@ -81,6 +88,13 @@ class CITEKIT_ABC_Shortcode {
 			'post_id'          => $post_id,
 			'show_more'        => (string) $atts['show_more'],
 			'more_label'       => sanitize_text_field( (string) $atts['more_label'] ),
+			'social_links' => (string) $atts['social_links'],
+			'author_social_links' => json_decode( html_entity_decode( (string) $atts['author_social_links'], ENT_QUOTES, 'UTF-8' ), true ),
+			'social_show' => $atts['social_show'],
+			'social_display' => $atts['social_display'],
+			'social_size' => $atts['social_size'],
+			'social_color' => $atts['social_color'],
+			'social_custom_color' => $atts['social_custom_color'],
 		);
 
 		return CITEKIT_ABC_Renderer::render( $render_args );

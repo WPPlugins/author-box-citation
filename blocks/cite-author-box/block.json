@@ -157,6 +157,34 @@
 		"moreLabel": {
 			"type": "string",
 			"default": ""
+		},
+		"socialLinks": {
+			"type": "string",
+			"default": ""
+		},
+		"socialShow": {
+			"type": "string",
+			"default": ""
+		},
+		"socialDisplay": {
+			"type": "string",
+			"default": ""
+		},
+		"socialSize": {
+			"type": "string",
+			"default": ""
+		},
+		"socialColor": {
+			"type": "string",
+			"default": ""
+		},
+		"socialCustomColor": {
+			"type": "string",
+			"default": ""
+		},
+		"authorSocialLinks": {
+			"type": "object",
+			"default": {}
 		}
 	},
 	"editorScript": "file:./build/index.js",

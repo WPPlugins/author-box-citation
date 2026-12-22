@@ -4,7 +4,7 @@ Tags: author box, multiple authors, guest author, citation, cite
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.7
+Stable tag: 2.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,9 +228,15 @@ Start with the [Cite This Article documentation](https://citekit.com/docs/author
 6. Presentation profiles for each content type, and the option to delete all plugin data on uninstall.
 7. Author box settings, including the label style.
 
-== Changelog ==
+== Author social links ==
 
-= 2.3.7 =
+Add public profile URLs under Users > Profile > Cite This Article — Social links. Supported fields: website, LinkedIn, GitHub, ORCID, Google Scholar, ResearchGate, Academia.edu, Bluesky, Mastodon, X, Facebook, Instagram, YouTube and custom links. Empty profiles display no social row. Use Cite This Article > Settings > Author social links to configure visibility, icon/text style, size and color. These settings also apply to author archives and automatic placement when enabled.
 
-* Added a Getting Started screen with block and shortcode instructions, author profile guidance, citation settings, recent content checks and documentation links.
-* Added a Getting Started plugin action link while preserving the existing Settings URL.
+In the Author Box with Citation block, open the Author social links panel to override display settings or replace an author's profile links. Enter one platform=URL per line; use `custom:Portfolio=https://example.com` for custom labels. Blank inherits profile links; `none` removes links for that author in this box. For multiple authors, use the named author fields. Co-Authors Plus guest authors can use block/shortcode overrides or the `citekit_abc_author_social_links` filter.
+
+Shortcode example (single author):
+
+`[citekit_author_box social_links="linkedin=https://www.linkedin.com/in/example|github=https://github.com/example" social_display="labels" social_size="md" social_color="inherit"]`
+
+For multiple authors, pass `author_social_links` as a JSON object keyed by the resolved author display name, e.g. `[citekit_author_box authors="Alice|Bob" author_layout="individual" author_social_links='{"Alice":"github=https://github.com/alice","Bob":"orcid=https://orcid.org/0000-0000-0000-0000"}']`. Use `social_show="false"` to hide all social links, or `social_color="custom" social_custom_color="#333333"` for a custom color. Profile URLs are public identity metadata and are included in the existing Person schema sameAs when author schema is enabled; per-box overrides affect display only.
+

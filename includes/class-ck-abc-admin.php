@@ -11,9 +11,12 @@ class CITEKIT_ABC_Admin {
 	private static $page_hooks = array();
 
 	public static function init() {
+		add_filter( 'fs_pricing_url_author-box-citation', array( __CLASS__, 'upgrade_url' ) );
+		add_action( 'admin_init', array( __CLASS__, 'route_pricing' ), 1 );
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ), 99 );
 		add_action( 'admin_init', array( __CLASS__, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+		add_filter( 'admin_footer_text', array( __CLASS__, 'filter_admin_footer_text' ), 20 );
 		add_filter( 'plugin_action_links_' . plugin_basename( CITEKIT_ABC_PLUGIN_FILE ), array( __CLASS__, 'action_links' ) );
 	}
 
@@ -22,7 +25,9 @@ class CITEKIT_ABC_Admin {
 			'author_source'        => 'automatic',
 			'auto_display_authors' => 1,
 			'author_box_title'     => '',
-			'citekit_link'         => 'logo',
+			'citekit_link'         => 'none',
+			'show_citekit_credit'  => 0,
+			'affiliate_url'        => '',
 			'brand_logo_url'       => '',
 			'citation_styles'      => 'web-native',
 			'style_switcher'       => 0,
@@ -46,6 +51,7 @@ class CITEKIT_ABC_Admin {
 			'CITEKIT_ABC_Citation_Metadata',
 			'CITEKIT_ABC_Schema',
 			'CITEKIT_ABC_Author_Archive',
+			'CITEKIT_ABC_Social',
 			'CITEKIT_ABC_Placement',
 			'CITEKIT_ABC_Profiles',
 		);
@@ -87,6 +93,29 @@ class CITEKIT_ABC_Admin {
 		}
 	}
 
+	/** Replace the standard left footer only on this plugin's registered admin pages. */
+	public static function filter_admin_footer_text( $footer_text ) {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return $footer_text;
+		}
+		$hooks = array_filter( self::$page_hooks );
+		if ( class_exists( 'CITEKIT_ABC_Template_Builder' ) ) {
+			$hooks[] = get_plugin_page_hookname( CITEKIT_ABC_Template_Builder::PAGE, self::START_SLUG );
+		}
+		if ( ! in_array( $screen->id, $hooks, true ) ) {
+			return $footer_text;
+		}
+		$review_url = 'https://wordpress.org/support/plugin/author-box-citation/reviews/#new-post';
+		$label = esc_attr__( 'Leave a 5-star rating', 'author-box-citation' );
+		$link = '<a href="' . esc_url( $review_url ) . '" title="' . $label . '" aria-label="' . $label . '" target="_blank" rel="noopener noreferrer" style="letter-spacing:1px;white-space:nowrap;text-decoration:none;"><span aria-hidden="true">★★★★★</span></a>';
+		return sprintf(
+		    /* translators: %s: clickable rating stars. */
+		    esc_html__( 'Finding Cite This Article useful? Rate it %s on WordPress.org and help other publishers discover it. Thank you for your support!', 'author-box-citation' ),
+		    $link
+		);
+	}
+
 	public static function enqueue_assets( $hook_suffix ) {
 		if ( ! in_array( $hook_suffix, array_filter( self::$page_hooks ), true ) ) {
 			return;
@@ -106,6 +135,7 @@ class CITEKIT_ABC_Admin {
 
 		if ( isset( self::$page_hooks['settings'] ) && self::$page_hooks['settings'] === $hook_suffix ) {
 			CITEKIT_ABC_Companion::enqueue();
+			wp_enqueue_script( 'citekit-abc-affiliate-onboarding', CITEKIT_ABC_PLUGIN_URL . 'assets/affiliate-onboarding.js', array(), CITEKIT_ABC_Assets::version( 'assets/affiliate-onboarding.js' ), true );
 		}
 
 		if ( isset( self::$page_hooks['upgrade'] ) && self::$page_hooks['upgrade'] === $hook_suffix ) {
@@ -140,14 +170,9 @@ class CITEKIT_ABC_Admin {
 			$source = 'automatic';
 		}
 
-		$citekit_link = isset( $input['citekit_link'] ) ? sanitize_key( $input['citekit_link'] ) : 'logo';
-		if ( ! in_array( $citekit_link, array( 'logo', 'custom', 'heading', 'reformat', 'none' ), true ) ) {
-			$citekit_link = 'logo';
-		}
-
-		if ( 'custom' === $citekit_link && ! CITEKIT_ABC_Renderer::branding_unlocked() ) {
-			$citekit_link = 'logo';
-		}
+		$citekit_link = CITEKIT_ABC_Renderer::resolve_link_mode( $input );
+		$previous = (array) get_option( self::OPTION_KEY, array() );
+		$affiliate_url = CITEKIT_ABC_Attribution::sanitize_user_id( $input['affiliate_url'] ?? CITEKIT_ABC_Attribution::user_id( $previous['affiliate_url'] ?? '' ), $previous['affiliate_url'] ?? '' );
 
 		$styles_in = isset( $input['citation_styles'] ) ? $input['citation_styles'] : array(); // An array from the form, or the saved "apa|mla" string when WordPress sanitizes a new option twice.
 		$styles    = implode( '|', CITEKIT_ABC_Styles::normalize_list( $styles_in ) );
@@ -157,6 +182,8 @@ class CITEKIT_ABC_Admin {
 			'auto_display_authors' => empty( $input['auto_display_authors'] ) ? 0 : 1,
 			'author_box_title'     => isset( $input['author_box_title'] ) ? sanitize_text_field( wp_unslash( $input['author_box_title'] ) ) : '',
 			'citekit_link'         => $citekit_link,
+			'show_citekit_credit'  => CITEKIT_ABC_Attribution::enabled( $input ) ? 1 : 0,
+			'affiliate_url'        => $affiliate_url,
 			'brand_logo_url'       => isset( $input['brand_logo_url'] ) ? esc_url_raw( trim( (string) $input['brand_logo_url'] ) ) : '',
 			'citation_styles'      => $styles,
 			'style_switcher'       => empty( $input['style_switcher'] ) ? 0 : 1,
@@ -201,6 +228,41 @@ class CITEKIT_ABC_Admin {
 				<?php settings_errors(); ?>
 				<form action="options.php" method="post">
 					<?php settings_fields( 'citekit_abc_settings_group' ); ?>
+
+					<section class="ck-abc-attribution-settings" aria-labelledby="ck-abc-attribution-title">
+						<h2 id="ck-abc-attribution-title"><?php esc_html_e( 'Powered by CiteKit', 'author-box-citation' ); ?></h2>
+						<label class="ck-abc-credit-optin"><input id="ck-abc-credit-enabled" type="checkbox" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[show_citekit_credit]" value="1" <?php checked( CITEKIT_ABC_Attribution::enabled( $options ) ); ?> /> <?php esc_html_e( '1. Enable the CiteKit badge below citations', 'author-box-citation' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Displays “Citation generated by CiteKit” beneath the author box or standalone citation. Optional; citations work without it.', 'author-box-citation' ); ?></p>
+						<div class="ck-abc-affiliate-settings">
+							<label class="ck-abc-affiliate-label" for="ck-abc-affiliate-url"><?php esc_html_e( 'Affiliate User ID (optional)', 'author-box-citation' ); ?></label>
+							<p><strong><?php esc_html_e( 'Earn when you promote CiteKit to your readers.', 'author-box-citation' ); ?></strong></p>
+							<?php
+$ck_affiliate_join = ( function_exists( 'abc_fs' ) && abc_fs()->has_affiliate_program() && ! abc_fs()->is_activation_mode() ) ? abc_fs()->_get_admin_page_url( 'affiliation' ) : '';
+?>
+<div class="ck-affiliate-flow" data-ck-affiliate-flow data-checkbox="ck-abc-credit-enabled" data-input="ck-abc-affiliate-url" data-saved-enabled="<?php echo CITEKIT_ABC_Attribution::enabled( $options ) ? '1' : '0'; ?>" data-saved-url="<?php echo esc_attr( CITEKIT_ABC_Attribution::user_id( $options['affiliate_url'] ) ); ?>" data-redirect="https://citekit.com/recommend/citation-generator/" data-direct="<?php echo esc_url( add_query_arg( ['utm_source' => 'citekit-badge', 'utm_medium' => 'referral'], 'https://citekit.com/' ) ); ?>" data-off="<?php esc_attr_e( 'Badge is off. No public link will appear.', 'author-box-citation' ); ?>" data-on="<?php esc_attr_e( 'Badge is on in this preview. Save settings to apply.', 'author-box-citation' ); ?>" data-invalid="<?php esc_attr_e( 'Enter a valid numeric User ID (not your Affiliate ID).', 'author-box-citation' ); ?>" data-basic="<?php esc_attr_e( 'Direct CiteKit link — no affiliate commissions.', 'author-box-citation' ); ?>" data-draft="<?php esc_attr_e( 'User ID entered. Enable the badge and save settings to apply.', 'author-box-citation' ); ?>" data-saved="<?php esc_attr_e( 'Saved User ID is ready to test.', 'author-box-citation' ); ?>">
+    <p class="ck-affiliate-steps"><strong>2.</strong> <?php esc_html_e( 'Join the affiliate program, then enter the User ID associated with your approved account. No account is required to display the badge.', 'author-box-citation' ); ?></p>
+    <?php if ( $ck_affiliate_join ) : ?>
+    <p class="ck-affiliate-actions"><a class="button button-secondary" href="<?php echo esc_url( $ck_affiliate_join ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open Affiliate Program', 'author-box-citation' ); ?> &rarr;</a></p>
+    <?php else : ?>
+    <p class="ck-affiliate-small"><?php esc_html_e( 'The affiliate application is unavailable. Complete plugin setup and check the Affiliate Program menu.', 'author-box-citation' ); ?></p>
+    <?php endif; ?>
+    <p class="ck-affiliate-small"><?php esc_html_e( 'After approval, open Affiliate Program to retrieve your User ID. Review the ID below and save your settings.', 'author-box-citation' ); ?></p>
+
+							<input id="ck-abc-affiliate-url" type="text" class="regular-text" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[affiliate_url]" value="<?php echo esc_attr( apply_filters( 'ck_abc_partner_prefill', CITEKIT_ABC_Attribution::user_id( $options['affiliate_url'] ) ) ); ?>" placeholder="Enter your User ID" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off" aria-describedby="ck-abc-affiliate-hint" />
+							<p id="ck-abc-affiliate-hint" class="description"><?php esc_html_e( 'Enter your numeric User ID. Leave blank to link directly to CiteKit. Only used when the badge is enabled.', 'author-box-citation' ); ?></p>
+<div class="ck-affiliate-preview" aria-label="<?php esc_attr_e( 'Live attribution preview', 'author-box-citation' ); ?>">
+    <strong>3. <?php esc_html_e( 'Preview and save', 'author-box-citation' ); ?></strong>
+    <div class="ck-affiliate-example ck-affiliate-cta"><div class="ck-affiliate-example-body"><strong><?php esc_html_e( 'Example author', 'author-box-citation' ); ?></strong><p><?php esc_html_e( 'Author biography appears here.', 'author-box-citation' ); ?></p><span><?php esc_html_e( 'Cite this article', 'author-box-citation' ); ?> &#9662;</span></div><div class="ck-affiliate-example-credit" data-ck-preview-credit hidden><span><?php esc_html_e( 'Citation generated by CiteKit', 'author-box-citation' ); ?></span></div></div>
+    <p data-ck-preview-state class="ck-affiliate-small" role="status"></p>
+    <p data-ck-link-state class="ck-affiliate-small"></p>
+    <p class="ck-affiliate-actions"><a data-ck-test class="button button-secondary" target="_blank" rel="noopener" aria-disabled="true"><?php esc_html_e( 'Test link', 'author-box-citation' ); ?></a><button class="button button-primary" type="submit"><?php esc_html_e( 'Save settings', 'author-box-citation' ); ?></button></p>
+    <p class="ck-affiliate-small"><?php esc_html_e( 'Testing opens your recommendation link in a new tab, even before saving. It does not verify approval, commission eligibility or a completed sale.', 'author-box-citation' ); ?></p>
+    <noscript><p><?php esc_html_e( 'Enable JavaScript to preview and test links before saving.', 'author-box-citation' ); ?></p></noscript>
+</div>
+</div>
+							<p class="description"><?php esc_html_e( 'If you use an affiliate link, clearly disclose your commission relationship to readers near the badge where required.', 'author-box-citation' ); ?></p>
+						</div>
+					</section>
 
 					<h2><?php esc_html_e( 'Author resolution', 'author-box-citation' ); ?></h2>
 					<p><?php esc_html_e( 'These settings preserve the free plugin’s native WordPress and Co-Authors Plus author workflow.', 'author-box-citation' ); ?></p>
@@ -279,18 +341,18 @@ class CITEKIT_ABC_Admin {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="citekit-abc-citekit-link"><?php esc_html_e( 'CiteKit link', 'author-box-citation' ); ?></label></th>
+							<th scope="row"><label for="citekit-abc-citekit-link"><?php esc_html_e( 'Citation controls', 'author-box-citation' ); ?></label></th>
 							<td>
 								<select id="citekit-abc-citekit-link" name="<?php echo esc_attr( self::OPTION_KEY ); ?>[citekit_link]">
-									<option value="logo" <?php selected( $options['citekit_link'], 'logo' ); ?>><?php esc_html_e( 'Show the CiteKit mark beside “Cite this article”', 'author-box-citation' ); ?></option>
-									<?php if ( CITEKIT_ABC_Renderer::branding_unlocked() ) : ?>
-										<option value="custom" <?php selected( $options['citekit_link'], 'custom' ); ?>><?php esc_html_e( 'Show this site’s own logo instead', 'author-box-citation' ); ?></option>
-									<?php endif; ?>
+									<option value="mark" <?php selected( $options['citekit_link'], 'mark' ); ?>><?php esc_html_e( 'Show the CiteKit mark beside “Cite this article”', 'author-box-citation' ); ?></option>
 									<option value="heading" <?php selected( $options['citekit_link'], 'heading' ); ?>><?php esc_html_e( 'Link the citation heading to CiteKit', 'author-box-citation' ); ?></option>
+									<option value="none" <?php selected( CITEKIT_ABC_Renderer::resolve_link_mode( $options ), 'none' ); ?>><?php esc_html_e( 'Standard citation controls', 'author-box-citation' ); ?></option>
+									<?php if ( CITEKIT_ABC_Renderer::branding_unlocked() ) : ?>
+										<option value="custom" <?php selected( $options['citekit_link'], 'custom' ); ?>><?php esc_html_e( 'Show this site’s own logo', 'author-box-citation' ); ?></option>
+									<?php endif; ?>
 									<option value="reformat" <?php selected( $options['citekit_link'], 'reformat' ); ?>><?php esc_html_e( 'Show a “Reformat citation style” link', 'author-box-citation' ); ?></option>
-									<option value="none" <?php selected( $options['citekit_link'], 'none' ); ?>><?php esc_html_e( 'No mark', 'author-box-citation' ); ?></option>
 								</select>
-								<p class="description"><?php esc_html_e( 'How the citation control links to CiteKit. The default is a small CiteKit mark before the “Cite this article” label.', 'author-box-citation' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Optional citation controls. Configure the public CiteKit badge separately above.', 'author-box-citation' ); ?></p>
 							</td>
 						</tr>
 						<?php if ( CITEKIT_ABC_Renderer::branding_unlocked() ) : ?>
@@ -341,7 +403,7 @@ class CITEKIT_ABC_Admin {
 		if ( function_exists( 'abc_fs' )
 			&& abc_fs()->has_affiliate_program()
 			&& ! abc_fs()->is_activation_mode() ) {
-			$affiliate_url = admin_url( 'admin.php?page=author-box-citation-affiliation' );
+			$affiliate_url = abc_fs()->_get_admin_page_url( 'affiliation' );
 		}
 		?>
 		<div id="ck-abc-up">
@@ -518,7 +580,29 @@ class CITEKIT_ABC_Admin {
 		return $out;
 	}
 
+	/** Use our own upgrade screen for the same users who have its menu item. */
+	public static function upgrade_url( $original = null ) {
+		if ( null === $original || ! function_exists( 'abc_fs' ) || ! abc_fs()->is_not_paying() ) {
+			return $original;
+		}
+		return admin_url( 'admin.php?page=' . self::UPGRADE_SLUG );
+	}
+
+	public static function route_pricing() {
+		if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || is_network_admin()
+			|| 'GET' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! function_exists( 'abc_fs' )
+			|| ! abc_fs()->is_not_paying() ) { return; }
+		$page = isset( $_GET['page'] ) && is_string( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		if ( in_array( $page, array( self::START_SLUG . '-pricing', 'author-box-citation-pricing' ), true ) ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=' . self::UPGRADE_SLUG ) );
+			exit;
+		}
+	}
+
 	public static function action_links( $links ) {
+		if ( function_exists( 'abc_fs' ) && abc_fs()->is_not_paying() && current_user_can( 'manage_options' ) ) {
+			$links['upgrade'] = sprintf( '<a href="%s">%s</a>', esc_url( admin_url( 'admin.php?page=' . self::UPGRADE_SLUG ) ), esc_html__( 'Upgrade', 'author-box-citation' ) );
+		}
 		array_unshift(
 			$links,
 			sprintf( '<a href="%s">%s</a>', esc_url( self::settings_url() ), esc_html__( 'Settings', 'author-box-citation' ) )

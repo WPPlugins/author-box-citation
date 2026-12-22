@@ -4,7 +4,7 @@
  * Plugin Name: Cite This Article – Author Box & Citation Pro
  * Plugin URI:        https://citekit.com/
  * Description:       Allow readers to cite your article from your author box.
- * Version:           2.3.7
+ * Version:           2.3.8
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            writerspress
@@ -36,15 +36,14 @@ if ( function_exists( 'abc_fs' ) ) {
                     'has_addons'       => false,
                     'has_paid_plans'   => true,
                     'is_org_compliant' => true,
-                    'has_affiliation'  => 'selected',
+                    'has_affiliation'  => 'all',
                     'menu'             => array(
                         'first-path'  => 'admin.php?page=cite-this-article-getting-started',
                         'contact'     => false,
                         'support'     => false,
-                        'affiliation' => false,
-                        'parent'      => array(
-                            'slug' => 'tools.php',
-                        ),
+                        'affiliation' => true,
+                        'pricing'     => false,
+                        'slug'        => 'cite-this-article-getting-started',
                     ),
                     'is_live'          => true,
                 ) );
@@ -58,6 +57,7 @@ if ( function_exists( 'abc_fs' ) ) {
         add_filter( 'fs_show_deactivation_feedback_form_author-box-citation', '__return_false' );
         abc_fs();
         do_action( 'abc_fs_loaded' );
+        require_once __DIR__ . '/includes/ck-affiliate-program.php';
         abc_fs()->add_action( 'after_uninstall', 'citekit_abc_uninstall_cleanup' );
     }
     if ( !function_exists( 'citekit_abc_uninstall_cleanup' ) ) {
@@ -78,6 +78,13 @@ if ( function_exists( 'abc_fs' ) ) {
             if ( !is_array( $settings ) || empty( $settings['delete_on_uninstall'] ) ) {
                 return;
             }
+            delete_metadata(
+                'user',
+                0,
+                '_citekit_abc_social_links',
+                '',
+                true
+            );
             delete_option( 'citekit_abc_settings' );
             delete_option( 'citekit_abc_citation_templates' );
             delete_option( 'citekit_abc_citation_template_history' );
@@ -87,14 +94,16 @@ if ( function_exists( 'abc_fs' ) ) {
         }
 
     }
-    define( 'CITEKIT_ABC_VERSION', '2.3.7' );
+    define( 'CITEKIT_ABC_VERSION', '2.3.8' );
     define( 'CITEKIT_ABC_PLUGIN_FILE', __FILE__ );
     define( 'CITEKIT_ABC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
     define( 'CITEKIT_ABC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-authors.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-social.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-styles.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-templates.php';
+    require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-attribution.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-renderer.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-shortcode.php';
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-citation-shortcode.php';
@@ -110,6 +119,7 @@ if ( function_exists( 'abc_fs' ) ) {
     require_once CITEKIT_ABC_PLUGIN_DIR . 'includes/class-ck-abc-companion.php';
     function citekit_abc_premium_bootstrap() {
         CITEKIT_ABC_Assets::init();
+        CITEKIT_ABC_Social::init();
         CITEKIT_ABC_Shortcode::init();
         CITEKIT_ABC_Citation_Shortcode::init();
         CITEKIT_ABC_Block::init();

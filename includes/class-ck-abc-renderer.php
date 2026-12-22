@@ -49,10 +49,10 @@ class CITEKIT_ABC_Renderer {
 		$styles = self::resolve_styles( $args['style'], $options );
 
 		if ( 'text' === $display ) {
-			return sprintf(
+			return CITEKIT_ABC_Attribution::below( sprintf(
 				'<div class="ck-abc ck-abc--citation-only ck-abc--citation-text"><p class="ck-abc__citation-text">%s</p></div>',
 				esc_html( CITEKIT_ABC_Styles::format( $styles[0], $citation ) )
-			);
+			), true );
 		}
 
 		$switcher = self::resolve_switcher( $args['style_switcher'], $options );
@@ -87,10 +87,10 @@ class CITEKIT_ABC_Renderer {
 			$toggle
 		);
 
-		return sprintf(
+		return CITEKIT_ABC_Attribution::below( sprintf(
 			'<div class="ck-abc ck-abc--citation-only"><div class="ck-abc__citation-area">%s</div></div>',
 			$controls
-		);
+		), true );
 	}
 
 	/**
@@ -123,14 +123,14 @@ class CITEKIT_ABC_Renderer {
 				esc_attr( $template ),
 				esc_html( $text )
 			);
-			return self::neutralize_shortcodes( $html );
+			return self::neutralize_shortcodes( CITEKIT_ABC_Attribution::below( $html, true ) );
 		}
 
 		$options   = get_option( 'citekit_abc_settings', array() );
 		$toggle    = in_array( $args['toggle'], self::TOGGLES, true ) ? $args['toggle'] : 'rule';
 		$link_mode = self::resolve_link_mode( is_array( $options ) ? $options : array() );
 		if ( 'reformat' === $link_mode ) {
-			$link_mode = 'logo';
+			$link_mode = 'none';
 		}
 
 		$panel_id = 'ck-abc-panel-' . wp_unique_id();
@@ -154,7 +154,7 @@ class CITEKIT_ABC_Renderer {
 			esc_attr( $template ),
 			$controls
 		);
-		return self::neutralize_shortcodes( $html );
+		return self::neutralize_shortcodes( CITEKIT_ABC_Attribution::below( $html, true ) );
 	}
 
 	/**
@@ -202,12 +202,13 @@ class CITEKIT_ABC_Renderer {
 		$host    = $website ? (string) wp_parse_url( $website, PHP_URL_HOST ) : '';
 		$host    = preg_replace( '/^www\./i', '', $host );
 		$count   = CITEKIT_ABC_Authors::archive_post_count( $author );
+		$social = CITEKIT_ABC_Social::html( CITEKIT_ABC_Social::for_author( $author ), CITEKIT_ABC_Social::settings(), $name );
 
 		if ( null !== $count && $count < 1 ) {
 			$count = null;
 		}
 
-		if ( ! $show_name && ! $has_avatar && '' === $bio && '' === $host && null === $count ) {
+		if ( ! $show_name && ! $has_avatar && '' === $bio && '' === $host && null === $count && '' === $social ) {
 			return '';
 		}
 
@@ -227,6 +228,7 @@ class CITEKIT_ABC_Renderer {
 		if ( '' !== $bio ) {
 			$html .= '<div class="ck-abc__description">' . wp_kses_post( $bio ) . '</div>';
 		}
+		$html .= $social;
 		if ( $host || null !== $count ) {
 			$html .= '<p class="ck-abc__meta">';
 			if ( $host ) {
@@ -274,6 +276,13 @@ class CITEKIT_ABC_Renderer {
 			'post_id'         => 0,
 			'show_more'       => null,
 			'more_label'      => '',
+			'social_links' => '',
+			'author_social_links' => array(),
+			'social_show' => '',
+			'social_display' => '',
+			'social_size' => '',
+			'social_color' => '',
+			'social_custom_color' => '',
 		);
 		$args = wp_parse_args( $args, $defaults );
 
@@ -311,6 +320,20 @@ class CITEKIT_ABC_Renderer {
 			$args['author_description_overrides']
 		);
 		$author_count = count( $resolved_authors );
+		$social_settings = CITEKIT_ABC_Social::settings( $args );
+		$social_overrides = is_array( $args['author_social_links'] ) ? $args['author_social_links'] : array();
+		$social_rows = array();
+		foreach ( $resolved_authors as $index => $author ) {
+			$links = CITEKIT_ABC_Social::resolve( $author, $social_overrides, 1 === $author_count ? $args['social_links'] : '' );
+			$social_rows[ $index ] = CITEKIT_ABC_Social::html( $links, $social_settings, $author['display_name'] ?? '' );
+		}
+		$combined_social = implode( '', array_filter( $social_rows ) );
+		if ( $author_count > 1 && '' !== $combined_social ) {
+			$combined_social = '';
+			foreach ( $social_rows as $index => $row ) {
+				if ( '' !== $row ) { $combined_social .= '<div class="ck-abc__social-author"><span class="ck-abc__social-author-name">' . esc_html( $resolved_authors[ $index ]['display_name'] ) . '</span>' . $row . '</div>'; }
+			}
+		}
 
 		$options      = get_option( 'citekit_abc_settings', array() );
 		$auto_display = ! isset( $options['auto_display_authors'] ) || ! empty( $options['auto_display_authors'] );
@@ -376,6 +399,7 @@ class CITEKIT_ABC_Renderer {
 			'combined' === $author_layout &&
 			! $has_group_avatar &&
 			'' === trim( $tagline ) &&
+			'' === $combined_social &&
 			'' === trim( wp_strip_all_tags( $description ) )
 		);
 
@@ -398,7 +422,7 @@ class CITEKIT_ABC_Renderer {
 			<div class="ck-abc__eyebrow"><?php echo esc_html( $eyebrow_label ); ?></div>
 
 			<?php if ( 'individual' === $author_layout ) : ?>
-				<?php echo self::render_individual_authors( $resolved_authors, $image_mode, $avatar_px, $layout, $tagline, $description, $more_links, $more_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo self::render_individual_authors( $resolved_authors, $image_mode, $avatar_px, $layout, $tagline, $description, $more_links, $more_label, $social_rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="ck-abc__citation-area">
 					<?php echo self::render_citation_controls( $panel_id, $citation, $reformat, $post_id, $args['citation_authors'], $link_mode, $export_formats, '', $box_styles, $box_switcher, $box_toggle ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				</div>
@@ -417,6 +441,7 @@ class CITEKIT_ABC_Renderer {
 						<?php if ( ! empty( $description ) ) : ?>
 							<div class="ck-abc__description"><?php echo wp_kses_post( $description ); ?></div>
 						<?php endif; ?>
+						<?php echo $combined_social; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<?php echo self::more_html( array_values( $more_links ), $more_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 				</div>
@@ -426,10 +451,10 @@ class CITEKIT_ABC_Renderer {
 			<?php endif; ?>
 		</aside>
 		<?php
-		return (string) ob_get_clean();
+		return CITEKIT_ABC_Attribution::below( (string) ob_get_clean() );
 	}
 
-	private static function render_individual_authors( array $authors, $image_mode, $avatar_px, $layout, $shared_tagline, $shared_description, array $more_links = array(), $more_label = '' ) {
+	private static function render_individual_authors( array $authors, $image_mode, $avatar_px, $layout, $shared_tagline, $shared_description, array $more_links = array(), $more_label = '', array $social_rows = array() ) {
 		if ( empty( $authors ) ) {
 			return '';
 		}
@@ -463,6 +488,7 @@ class CITEKIT_ABC_Renderer {
 						<?php if ( $author_bio ) : ?>
 							<div class="ck-abc__description"><?php echo wp_kses_post( $author_bio ); ?></div>
 						<?php endif; ?>
+						<?php echo $social_rows[ $index ] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 						<?php echo isset( $more_links[ $index ] ) ? self::more_html( array( $more_links[ $index ] ), $more_label ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 				</div>
@@ -472,7 +498,7 @@ class CITEKIT_ABC_Renderer {
 		return (string) ob_get_clean();
 	}
 
-	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'logo', $export_formats = array(), $toggle_label = '', $styles = array(), $show_switcher = false, $toggle = 'rule', $preformatted = null ) {
+	private static function render_citation_controls( $panel_id, array $citation, $reformat, $post_id, $manual_authors = array(), $link_mode = 'none', $export_formats = array(), $toggle_label = '', $styles = array(), $show_switcher = false, $toggle = 'rule', $preformatted = null ) {
 		$toggle_label = '' !== trim( (string) $toggle_label )
 			? (string) $toggle_label
 			: __( 'Cite this article', 'author-box-citation' );
@@ -492,7 +518,7 @@ class CITEKIT_ABC_Renderer {
 		ob_start();
 		?>
 		<div class="ck-abc__cite-row ck-abc__cite-row--<?php echo esc_attr( $toggle ); ?>">
-			<?php if ( in_array( $link_mode, array( 'logo', 'custom' ), true ) ) : ?>
+			<?php if ( in_array( $link_mode, array( 'mark', 'custom' ), true ) ) : ?>
 				<?php echo self::brand_mark( $link_mode ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php endif; ?>
 			<?php if ( $always_open ) : ?>
@@ -650,19 +676,17 @@ class CITEKIT_ABC_Renderer {
 		return (bool) apply_filters( 'citekit_abc_branding_unlocked', class_exists( 'CITEKIT_ABC_Placement' ) );
 	}
 
-	/** The mark the site shows beside "Cite this article": the CiteKit mark, the site's own logo, or nothing. */
+	/** The selected mark, independent of the optional affiliate credit. */
 	public static function mark_html() {
 		$mode = self::resolve_link_mode( (array) get_option( 'citekit_abc_settings', array() ) );
-		return in_array( $mode, array( 'logo', 'custom' ), true ) ? self::brand_mark( $mode ) : '';
+		return in_array( $mode, array( 'mark', 'custom' ), true ) ? self::brand_mark( $mode ) : '';
 	}
 
 	public static function resolve_link_mode( array $options ) {
-		$mode = isset( $options['citekit_link'] ) ? sanitize_key( (string) $options['citekit_link'] ) : 'logo';
-		if ( ! in_array( $mode, array( 'logo', 'custom', 'heading', 'reformat', 'none' ), true ) ) {
-			$mode = 'logo';
-		}
-		if ( 'custom' === $mode && ! self::branding_unlocked() ) {
-			$mode = 'logo';
+		$mode = isset( $options['citekit_link'] ) && is_string( $options['citekit_link'] ) ? sanitize_key( $options['citekit_link'] ) : 'none';
+		// Use a distinct opt-in for the mark because 2.3.7 saved logo by default.
+		if ( ! in_array( $mode, array( 'mark', 'heading', 'custom', 'reformat', 'none' ), true ) || ( 'custom' === $mode && ! self::branding_unlocked() ) ) {
+			return 'none';
 		}
 		return $mode;
 	}
@@ -696,34 +720,29 @@ class CITEKIT_ABC_Renderer {
 		);
 	}
 
-	private static function brand_mark( $mode = 'logo' ) {
-		if ( 'none' === $mode ) {
-			return '';
+	private static function brand_mark( $mode = 'none' ) {
+		if ( 'mark' === $mode ) {
+			$url = apply_filters( 'citekit_abc_credit_url', 'https://citekit.com/' );
+	
+			$svg = '<svg class="ck-abc__brand-icon" viewBox="0 0 400 400" width="16" height="16" aria-hidden="true" focusable="false">'
+				. '<path fill="currentColor" d="M26 34 H126 V54 H74 V342 H126 V362 H26 Z"/>'
+				. '<path fill="currentColor" d="M253 105L246 107L239 113L233 113L220 107L204 104L174 107L163 111L146 121L136 130L126 143L118 159L112 181L111 202L114 224L119 239L128 255L142 270L162 282L184 288L217 288L235 283L253 273L268 256L273 243L273 233L266 230L261 234L254 246L246 254L236 260L221 264L210 264L190 258L175 245L169 236L163 221L159 197L160 170L167 146L173 136L181 128L195 121L210 120L229 126L245 141L258 164L264 166L269 164L272 160L272 156L258 110Z"/>'
+				. '<path fill="currentColor" d="M374 34 H274 V54 H326 V342 H274 V362 H374 Z"/>'
+				. '</svg>';
+	
+			$html = sprintf(
+				'<a class="ck-abc__brand" href="%1$s" rel="noopener" aria-label="%2$s">%3$s</a>',
+				esc_url( $url ),
+				esc_attr__( 'Citation tools by CiteKit', 'author-box-citation' ),
+				$svg
+			);
+	
+			return apply_filters( 'citekit_abc_brand_mark', $html, $url );
 		}
-
-		if ( 'custom' === $mode ) {
-			$site = self::site_mark();
-			if ( '' !== $site ) {
-				return apply_filters( 'citekit_abc_brand_mark', $site, '' );
-			}
-		}
-
-		$url = apply_filters( 'citekit_abc_credit_url', 'https://citekit.com/' );
-
-		$svg = '<svg class="ck-abc__brand-icon" viewBox="0 0 400 400" width="16" height="16" aria-hidden="true" focusable="false">'
-			. '<path fill="currentColor" d="M26 34 H126 V54 H74 V342 H126 V362 H26 Z"/>'
-			. '<path fill="currentColor" d="M253 105L246 107L239 113L233 113L220 107L204 104L174 107L163 111L146 121L136 130L126 143L118 159L112 181L111 202L114 224L119 239L128 255L142 270L162 282L184 288L217 288L235 283L253 273L268 256L273 243L273 233L266 230L261 234L254 246L246 254L236 260L221 264L210 264L190 258L175 245L169 236L163 221L159 197L160 170L167 146L173 136L181 128L195 121L210 120L229 126L245 141L258 164L264 166L269 164L272 160L272 156L258 110Z"/>'
-			. '<path fill="currentColor" d="M374 34 H274 V54 H326 V342 H274 V362 H374 Z"/>'
-			. '</svg>';
-
-		$html = sprintf(
-			'<a class="ck-abc__brand" href="%1$s" rel="noopener" aria-label="%2$s">%3$s</a>',
-			esc_url( $url ),
-			esc_attr__( 'Citation tools by CiteKit', 'author-box-citation' ),
-			$svg
-		);
-
-		return apply_filters( 'citekit_abc_brand_mark', $html, $url );
+	
+			if ( 'custom' !== $mode || ! self::branding_unlocked() ) { return ''; }
+		$site = self::site_mark();
+		return '' !== $site ? apply_filters( 'citekit_abc_brand_mark', $site, '' ) : '';
 	}
 
 	private static function author_avatar( array $author, $avatar_px ) {

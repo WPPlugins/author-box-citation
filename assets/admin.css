@@ -252,3 +252,28 @@
   #ck-abc-up .hero, #ck-abc-up .pro, #ck-abc-up .band-main,
   #ck-abc-up .band-side, #ck-abc-up .affil, #ck-abc-up .site-footer { padding-inline: 16px; }
 }
+
+/* Prominent, opt-in credit with nested affiliate configuration. */
+#ck-abc-set .ck-abc-attribution-settings{border:1px solid #D2D3D7;padding:20px;margin:0 0 24px;}
+#ck-abc-set .ck-abc-attribution-settings h2{margin:0 0 12px;padding:0;border:0;}
+#ck-abc-set .ck-abc-credit-optin,#ck-abc-set .ck-abc-affiliate-label{font-weight:600;color:#171E26;}
+#ck-abc-set .ck-abc-affiliate-settings{margin:16px 0 0 24px;padding:14px 18px;background:#f6f7f7;border:1px solid #E7E7E9;}
+#ck-abc-set .ck-abc-affiliate-settings p{margin:7px 0;}
+#ck-abc-set .ck-abc-affiliate-settings input{width:100%;max-width:480px;}
+#ck-abc-set .ck-abc-affiliate-settings .description{color:#50575e;}
+@media(max-width:600px){#ck-abc-set .ck-abc-affiliate-settings{margin-left:0;padding:12px;}}
+
+/* Affiliate onboarding: local, theme-neutral example and unobtrusive actions. */
+.ck-affiliate-flow .ck-affiliate-small,.ck-affiliate-flow .ck-affiliate-link-preview{font-size:12px;line-height:1.55;color:#50575e;margin:7px 0;overflow-wrap:anywhere;}
+.ck-affiliate-flow .ck-affiliate-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:10px 0;}
+.ck-affiliate-flow .ck-affiliate-terms{padding:10px 12px;margin:12px 0;background:#fff;border:1px solid #dcdcde;border-radius:4px;font-size:12px;line-height:1.55;}
+.ck-affiliate-flow .ck-affiliate-terms p{margin:5px 0;}
+.ck-affiliate-flow .ck-affiliate-preview{margin-top:16px;padding-top:12px;border-top:1px solid #dcdcde;}
+.ck-affiliate-flow .ck-affiliate-example{margin-top:8px;padding:10px 12px;background:#fff;border:1px solid #dcdcde;border-radius:4px;}
+.ck-affiliate-flow .ck-affiliate-example-body{padding:12px 0;color:#50575e;}
+.ck-affiliate-flow .ck-affiliate-example-credit{text-align:right;font-size:12px;line-height:1.5;padding-top:8px;}
+.ck-affiliate-flow .ck-affiliate-rm .ck-affiliate-example-credit span{text-decoration:underline;}
+.ck-affiliate-flow .ck-affiliate-cta .ck-affiliate-example-body{border-bottom:1px solid #dcdcde;}
+.ck-affiliate-flow .ck-affiliate-cta .ck-affiliate-example-credit{font-size:11px;color:#6b6b6b;text-decoration:none;}
+.ck-affiliate-flow [hidden]{display:none!important;}
+.ck-affiliate-flow [aria-disabled=true]{opacity:.55;pointer-events:none;}

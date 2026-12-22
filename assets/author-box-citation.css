@@ -633,3 +633,61 @@ a.ck-abc__panel-label--link:focus-visible {
 	background: #fdf1f0 !important;
 	color: #6b1712 !important;
 }
+
+/* Public author identity links; independent of citation controls. */
+.ck-abc .ck-abc__social {
+	--ck-social-icon-size: 20px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .35rem .55rem;
+	margin: .65rem 0 .35rem;
+	color: var(--ck-text);
+}
+.ck-abc .ck-abc__social--sm { --ck-social-icon-size: 16px; }
+.ck-abc .ck-abc__social--lg { --ck-social-icon-size: 25px; }
+.ck-abc .ck-abc__social-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .35rem;
+	min-width: 28px;
+	min-height: 28px;
+	padding: 3px;
+	color: inherit;
+	font-family: var(--ck-sans);
+	font-size: calc(var(--ck-social-icon-size) * .75);
+	line-height: 1.2;
+	text-decoration: none;
+	border-radius: 3px;
+}
+.ck-abc .ck-abc__social-link svg { display: block; width: var(--ck-social-icon-size); height: var(--ck-social-icon-size); flex: none; }
+.ck-abc .ck-abc__social-link:hover { text-decoration: underline; opacity: .8; }
+.ck-abc .ck-abc__social-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ck-abc .ck-abc__social--custom .ck-abc__social-link { color: var(--ck-social-color); }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--linkedin { color: #0a66c2; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--github { color: #24292f; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--orcid { color: #548218; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--google-scholar { color: #3569be; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--researchgate { color: #087e69; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--academia { color: #41454a; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--bluesky { color: #0874db; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--mastodon { color: #6150d7; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--x { color: var(--ck-ink); }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--facebook { color: #0866ff; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--instagram { color: #c13584; }
+.ck-abc .ck-abc__social--brand .ck-abc__social-link--youtube { color: #cf0000; }
+.ck-abc .ck-abc__social-author { margin-top: .65rem; }
+.ck-abc .ck-abc__social-author-name { display: block; font-size: .85rem; font-weight: 600; }
+.ck-abc .ck-abc__social-author .ck-abc__social { margin-top: .15rem; }
+.ck-abc--vertical .ck-abc__social { justify-content: center; }
+
+/* Optional text attribution, visible even when the citation panel is closed. */
+/* Attribution sits outside the bottom rule, in normal document flow. */
+.ck-abc-credit-wrap{display:flow-root;margin:2.5rem 0;}
+.ck-abc-credit-wrap--citation-only{margin:1.75rem 0;}
+.ck-abc-credit-wrap > .ck-abc{margin:0;}
+.ck-abc-credit-wrap > .ck-abc__credit{font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11px;line-height:1.5;text-align:right;margin:0.4rem 0 0;color:#6b6b6b;}
+.ck-abc-credit-wrap > .ck-abc__credit a,.ck-abc-credit-wrap > .ck-abc__credit a:visited,.ck-abc-credit-wrap > .ck-abc__credit span{font:inherit;color:inherit;text-decoration:none !important;border-bottom:0;box-shadow:none;}
+.ck-abc-credit-wrap > .ck-abc__credit a:hover,.ck-abc-credit-wrap > .ck-abc__credit a:focus-visible{color:#0a0a0a;text-decoration:none !important;}
+.ck-abc-credit-wrap > .ck-abc__credit a:focus-visible{outline:2px solid currentColor;outline-offset:2px;}

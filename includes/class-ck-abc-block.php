@@ -16,7 +16,7 @@ class CITEKIT_ABC_Block {
 			: 'author-box-citation-cite-author-box-editor-script';
 		wp_add_inline_script(
 			$handle,
-			'window.citekitAbcMark = ' . wp_json_encode( array( 'html' => CITEKIT_ABC_Renderer::mark_html() ) ) . ';',
+			'window.citekitAbcMark = ' . wp_json_encode( array( 'html' => CITEKIT_ABC_Renderer::mark_html(), 'credit' => CITEKIT_ABC_Attribution::enabled( (array) get_option( 'citekit_abc_settings', array() ) ) ? CITEKIT_ABC_Attribution::label() : '', 'social' => CITEKIT_ABC_Social::editor_data() ) ) . ';',
 			'before'
 		);
 	}
@@ -59,6 +59,7 @@ class CITEKIT_ABC_Block {
 				'display_name' => $name,
 				'description'  => isset( $author['description'] ) ? wp_kses_post( (string) $author['description'] ) : '',
 				'avatar'       => isset( $author['avatar'] ) ? esc_url_raw( (string) $author['avatar'] ) : '',
+				'social_links' => CITEKIT_ABC_Social::for_author( $author ),
 				'source'       => isset( $author['source'] ) ? sanitize_key( (string) $author['source'] ) : '',
 			);
 		}
@@ -211,6 +212,13 @@ class CITEKIT_ABC_Block {
 				'post_id'                      => get_the_ID(),
 				'show_more'                    => sanitize_key( self::str( $a, 'showMore' ) ),
 				'more_label'                   => sanitize_text_field( self::str( $a, 'moreLabel' ) ),
+				'social_links' => self::str( $a, 'socialLinks' ),
+				'author_social_links' => is_array( $a['authorSocialLinks'] ?? null ) ? $a['authorSocialLinks'] : array(),
+				'social_show' => self::str( $a, 'socialShow' ),
+				'social_display' => self::str( $a, 'socialDisplay' ),
+				'social_size' => self::str( $a, 'socialSize' ),
+				'social_color' => self::str( $a, 'socialColor' ),
+				'social_custom_color' => self::str( $a, 'socialCustomColor' ),
 			)
 		);
 	}

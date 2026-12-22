@@ -76,7 +76,7 @@
 	line-height: 1.5;
 }
 
-:not(.ck-abc-editor-wrap) > .ck-abc .ck-abc__editor-hint,
+:not(.ck-abc-editor-wrap):not(.ck-abc-credit-wrap) > .ck-abc .ck-abc__editor-hint,
 .ck-abc:not(.ck-abc-editor-wrap *) .ck-abc__editor-hint {
 	display: none;
 }

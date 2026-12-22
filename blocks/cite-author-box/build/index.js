@@ -111,6 +111,60 @@
 			var authorDescriptions = attributes.authorDescriptions && typeof attributes.authorDescriptions === 'object'
 				? Object.assign( {}, attributes.authorDescriptions )
 				: {};
+			var socialData = ( window.citekitAbcMark || {} ).social || {};
+			var socialDefaults = socialData.settings || {};
+			var socialPlatforms = socialData.platforms || {};
+			var socialOverrides = attributes.authorSocialLinks || {};
+			function socialSetting( attr, key, fallback ) { return attributes[attr] || socialDefaults[key] || fallback; }
+			function setSocialOverride( name, value ) {
+				var next = Object.assign( Object.create( null ), socialOverrides );
+				if ( value.trim() ) { next[name] = value; } else { delete next[name]; }
+				setAttributes( { authorSocialLinks: next } );
+			}
+			function socialMap( raw ) {
+				var out = Object.create( null );
+				if ( typeof raw === 'string' ) {
+					raw.split( /[\r\n|]+/ ).forEach( function ( line ) {
+						var i = line.indexOf( '=' );
+						if ( i > 0 ) { out[line.slice(0,i).trim()] = line.slice(i+1).trim(); }
+					} );
+				} else { Object.assign( out, raw || {} ); }
+				var clean = Object.create( null );
+				Object.keys( out ).forEach( function( key ) {
+					var k = key.indexOf('custom:') === 0 ? key : key.toLowerCase();
+					if ( k === 'twitter' ) { k = 'x'; }
+					if ( !Object.prototype.hasOwnProperty.call(socialPlatforms,k) && k.indexOf('custom:') !== 0 ) { return; }
+					if ( typeof out[key] !== 'string' || !/^https?:\/\//i.test(out[key]) ) { return; }
+					try { var u = new URL(out[key]); if (!u.hostname || u.username || u.password) { return; } } catch(e) { return; }
+					if ( Object.values(clean).indexOf(out[key]) === -1 ) { clean[k] = out[key]; }
+				} );
+				return clean;
+			}
+			function socialPreview( author ) {
+				if ( attributes.socialShow === 'false' || (!attributes.socialShow && socialDefaults.social_show === 0) ) { return null; }
+				var name = author.display_name || '';
+				var override = Object.prototype.hasOwnProperty.call(socialOverrides,name) ? socialOverrides[name] : (editorAuthors.length === 1 ? attributes.socialLinks : '');
+				var links = socialMap( override || author.social_links );
+				var keys = Object.keys(links);
+				if (!keys.length) { return null; }
+				var display = socialSetting('socialDisplay','social_display','icons');
+				var size = socialSetting('socialSize','social_size','md');
+				var color = socialSetting('socialColor','social_color','inherit');
+				var custom = socialSetting('socialCustomColor','social_custom_color','#333333');
+				return el('div', {className:'ck-abc__social ck-abc__social--'+display+' ck-abc__social--'+size+' ck-abc__social--'+color, style:color==='custom'?{'--ck-social-color':custom}:undefined, role:'group', 'aria-label':__('Author social links','author-box-citation')}, keys.map(function(key){
+					var k = key.indexOf('custom:')===0?'custom':key;
+					var label = socialPlatforms[key] || key.slice(7);
+					var icon = (socialData.icons || {})[k];
+					return el('span',{key:key,className:'ck-abc__social-link ck-abc__social-link--'+k,title:label,'aria-label':label}, display!=='text'&&icon?el('span',{className:'ck-abc__social-icon',dangerouslySetInnerHTML:{__html:icon}}):null, (display!=='icons'||!icon)?el('span',{},label):null);
+				}));
+			}
+			function combinedSocialPreview() {
+				return editorAuthors.map(function(author,index){ var row=socialPreview(author); return row && (editorAuthors.length>1?el('div',{className:'ck-abc__social-author',key:index},el('span',{className:'ck-abc__social-author-name'},author.display_name),row):row); });
+			}
+			function socialSelect( attr, label, values ) {
+				return el(SelectControl,{label:label,value:attributes[attr]||'',options:[{value:'',label:__('Use site settings','author-box-citation')}].concat(values.map(function(pair){return {value:pair[0],label:pair[1]};})),onChange:function(value){var next={};next[attr]=value;setAttributes(next);}});
+			}
+
 			var automaticState = useState( [] );
 			var automaticAuthors = automaticState[ 0 ];
 			var setAutomaticAuthors = automaticState[ 1 ];
@@ -485,6 +539,18 @@
 					)
 				),
 
+				el( PanelBody, { title: __( 'Author social links', 'author-box-citation' ), initialOpen: false },
+					socialSelect('socialShow', __('Visibility','author-box-citation'), [['true',__('Show','author-box-citation')],['false',__('Hide','author-box-citation')]]),
+					socialSelect('socialDisplay', __('Display','author-box-citation'), [['icons',__('Icons only','author-box-citation')],['labels',__('Icons and labels','author-box-citation')],['text',__('Text only','author-box-citation')]]),
+					socialSelect('socialSize', __('Size','author-box-citation'), [['sm',__('Small','author-box-citation')],['md',__('Medium','author-box-citation')],['lg',__('Large','author-box-citation')]]),
+					socialSelect('socialColor', __('Color','author-box-citation'), [['inherit',__('Monochrome','author-box-citation')],['brand',__('Platform colors','author-box-citation')],['custom',__('Custom','author-box-citation')]]),
+					socialSetting('socialColor','social_color','inherit')==='custom' && el(TextControl,{label:__('Custom color (hex)','author-box-citation'),value:attributes.socialCustomColor||'',placeholder:socialDefaults.social_custom_color||'#333333',onChange:function(value){setAttributes({socialCustomColor:value});}}),
+					el('p',{},__('Profile links are inherited from Users → Profile. Enter one platform=URL per line to replace them for an author, or enter none to hide that author’s links. Blank uses the profile.','author-box-citation')),
+					el('p',{className:'components-base-control__help'},Object.keys(socialPlatforms).join(', ')+', custom:Portfolio'),
+					(editorAuthors.length<=1) && el(TextareaControl,{label:__('Single-author links','author-box-citation'),value:attributes.socialLinks||'',placeholder:'linkedin=https://www.linkedin.com/in/example',onChange:function(value){setAttributes({socialLinks:value});}}),
+					editorAuthors.map(function(author,index){var name=author.display_name;return el(TextareaControl,{key:name+'-'+index,label:name,value:Object.prototype.hasOwnProperty.call(socialOverrides,name)?socialOverrides[name]:'',placeholder:Object.keys(author.social_links||{}).map(function(k){return k+'='+author.social_links[k];}).join('\n')||'custom:Portfolio=https://example.com',onChange:function(value){setSocialOverride(name,value);}});})
+				),
+
 				el(
 					PanelBody,
 					{ title: __( 'Style', 'author-box-citation' ), initialOpen: false },
@@ -530,6 +596,7 @@
 					citeToggle
 				)
 				: citeToggle;
+			var credit = ( window.citekitAbcMark || {} ).credit;
 
 			var moreLabel = attributes.moreLabel || __( 'More from %s', 'author-box-citation' );
 			if ( moreLabel.indexOf( '%s' ) === -1 ) { moreLabel += ' %s'; }
@@ -559,6 +626,7 @@
 								el( 'div', { className: 'ck-abc__author-body' },
 									el( 'h3', { className: 'ck-abc__name' }, authorName ),
 									previewDescription && el( 'div', { className: 'ck-abc__description' }, previewDescription ),
+									socialPreview(author),
 									! manualAuthors.length && author.source !== 'placeholder' && morePreview( [ authorName ] ),
 									author.source === 'placeholder' && el( 'div', { className: 'ck-abc__editor-hint' }, __( 'Co-Authors Plus/WordPress names, avatars and bios appear here when the post is rendered.', 'author-box-citation' ) )
 								)
@@ -578,6 +646,7 @@
 						el( RichText, { tagName: 'h3', className: 'ck-abc__name', value: attributes.name, onChange: function ( value ) { setAttributes( { name: value } ); }, placeholder: combinedName, allowedFormats: [] } ),
 						el( RichText, { tagName: 'div', className: 'ck-abc__tagline', value: attributes.tagline, onChange: function ( value ) { setAttributes( { tagline: value } ); }, placeholder: __( 'Optional tagline…', 'author-box-citation' ), allowedFormats: [] } ),
 						el( RichText, { tagName: 'div', className: 'ck-abc__description', value: attributes.description, onChange: function ( value ) { setAttributes( { description: value } ); }, placeholder: __( 'Shared author or group description…', 'author-box-citation' ), allowedFormats: [ 'core/bold', 'core/italic', 'core/link' ] } ),
+						combinedSocialPreview(),
 						! manualAuthors.length && morePreview( editorAuthors.map( function ( a ) { return a.display_name; } ).filter( Boolean ) ),
 						citePreview
 					)
@@ -590,6 +659,10 @@
 				el( 'div', { className: 'ck-abc__eyebrow' }, editorAuthors.length > 1 ? __( 'About the authors', 'author-box-citation' ) : __( 'About the author', 'author-box-citation' ) ),
 				previewBody
 			);
+
+			if ( credit ) {
+				preview = el( 'div', { className: 'ck-abc-credit-wrap' }, preview, el( 'div', { className: 'ck-abc__credit' }, el( 'span', {}, credit ) ) );
+			}
 
 			return el( Fragment, {}, inspector, el( 'div', blockProps, preview ) );
 		},

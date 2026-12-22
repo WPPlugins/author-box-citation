@@ -56,6 +56,7 @@ class CITEKIT_ABC_Authors {
 				$family      = isset( $author['family_name'] ) ? sanitize_text_field( $author['family_name'] ) : '';
 				$avatar      = isset( $author['avatar'] ) ? esc_url_raw( $author['avatar'] ) : '';
 				$description = isset( $author['description'] ) ? wp_kses_post( $author['description'] ) : '';
+				$social = CITEKIT_ABC_Social::normalize( $author['social_links'] ?? array() );
 				if ( '' === $name ) {
 					$name = trim( $given . ' ' . $family );
 				}
@@ -65,6 +66,7 @@ class CITEKIT_ABC_Authors {
 				$family      = '';
 				$avatar      = '';
 				$description = '';
+				$social = array();
 			}
 
 			if ( '' === $name ) {
@@ -79,6 +81,7 @@ class CITEKIT_ABC_Authors {
 				'avatar'       => $avatar,
 				'description'  => $description,
 				'source'       => 'manual',
+				'social_links' => $social,
 			);
 		}
 
